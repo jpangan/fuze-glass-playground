@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./vendor/dialkit.css">
+<script src="./vendor/dialkit.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Glass Playground</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0b0c;color:#f2f2f3;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.dialkit-panel-header,.dialkit-actions-host,.dialkit-versions{display:none !important}
+a{color:#64a8ff}a:hover{color:#9cc8ff}
+</style>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0b0b0d"></rect><rect x="30" y="36" width="40" height="28" rx="7" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"></rect></svg></template>
+</helmet>
+<div style="display:grid;grid-template-columns:340px minmax(0,1fr);height:100vh;overflow:hidden">
+  <aside style="display:flex;flex-direction:column;min-height:0;background:#111113;border-right:1px solid rgba(255,255,255,0.08)">
+    <header style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div style="font-size:15px;font-weight:600;letter-spacing:-0.01em">Glass Playground</div>
+      <div style="font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;color:#8e8e93">{{ canvasCount }}</div>
+    </header>
+    <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column">
+      <section style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid rgba(255,255,255,0.06)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8e8e93">Variants</div>
+          <div style="font-size:11px;color:#8e8e93">{{ variantCount }}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;min-height:20px;font-size:13px">
+          <span style="{{ activeDot }}"></span>
+          <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e5e5ea">{{ activeName }}</span>
+          <span style="flex:none;font-size:11px;color:#8e8e93">{{ variantStatus }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button onClick="{{ openSave }}" style="height:36px;border-radius:8px;border:0;background:#f2f2f3;color:#111113;font:inherit;font-size:13px;font-weight:600;cursor:pointer">Save variant</button>
+          <button onClick="{{ openLoad }}" style="height:36px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:#f2f2f3;font:inherit;font-size:13px;font-weight:500;cursor:pointer" style-hover="background:rgba(255,255,255,0.06)">Load variant</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button onClick="{{ shareCurrent }}" style="height:32px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:0;background:rgba(255,255,255,0.06);color:#e5e5ea;font:inherit;font-size:12px;cursor:pointer" style-hover="background:rgba(255,255,255,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>Share current</button>
+          <button onClick="{{ openImport }}" style="height:32px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;border:0;background:rgba(255,255,255,0.06);color:#e5e5ea;font:inherit;font-size:12px;cursor:pointer" style-hover="background:rgba(255,255,255,0.12)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>Import</button>
+        </div>
+      </section>
+      <section style="padding:16px 20px 28px;display:flex;flex-direction:column;gap:18px">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8e8e93">Background</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:#d1d1d6">Color</span>
+            <span style="font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;color:#8e8e93">{{ bgColor }}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <sc-for list="{{ swatches }}" as="s" hint-placeholder-count="6">
+              <button onClick="{{ s.onClick }}" title="{{ s.c }}" style="{{ s.style }}"></button>
+            </sc-for>
+            <label title="Custom color" style="position:relative;width:28px;height:28px;border-radius:50%;border:1px dashed rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#d1d1d6;font-size:15px;line-height:1">+<input type="color" value="{{ bgColor }}" onInput="{{ onColorInput }}" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%"></label>
+            <button onClick="{{ pickBg }}" aria-label="Pick background colour from screen" title="Pick background colour from screen" style="width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,0.06);color:#e5e5ea;cursor:pointer" style-hover="background:rgba(255,255,255,0.14);color:#ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 3.3a2.4 2.4 0 0 0-3.4 0L14 6.6l-1-1-1.4 1.4 1 1L5 15.6V19h3.4l7.6-7.6 1 1 1.4-1.4-1-1 3.3-3.3a2.4 2.4 0 0 0 0-3.4z"></path></svg></button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:13px;color:#d1d1d6">Image</span>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+            <sc-for list="{{ presets }}" as="p" hint-placeholder-count="9">
+              <button onClick="{{ p.onClick }}" title="{{ p.label }}" style="{{ p.style }}">
+                <span style="position:absolute;left:4px;bottom:4px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,0.62);color:#fff;font-size:10px;font-weight:500">{{ p.label }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:#d1d1d6">Uploads</span>
+            <span style="font-size:11px;color:#8e8e93">Saved in this browser</span>
+          </div>
+          <sc-if value="{{ hasUploads }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+              <sc-for list="{{ uploads }}" as="u" hint-placeholder-count="0">
+                <div style="position:relative">
+                  <button onClick="{{ u.onClick }}" title="Uploaded image" style="{{ u.style }}"></button>
+                  <button onClick="{{ u.onDelete }}" title="Remove" style="position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,0.7);color:#fff;font-size:12px;line-height:20px;padding:0;cursor:pointer">×</button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <button onClick="{{ pickFile }}" style="height:40px;border-radius:10px;border:1px dashed rgba(255,255,255,0.25);background:rgba(255,255,255,0.03);color:#e5e5ea;font-size:13px;font-weight:500;cursor:pointer" style-hover="background:rgba(255,255,255,0.07)">Upload image</button>
+          <div style="font-size:11px;line-height:1.5;color:#8e8e93;text-align:center">Uploads set the background. To place images on the canvas, paste (Ctrl/⌘ V) or drop them on the preview.</div>
+          <sc-if value="{{ hasEls }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#d1d1d6">
+              <span>{{ elCount }}</span>
+              <button onClick="{{ clearEls }}" style="background:none;border:0;padding:4px 0;color:#ff9f8a;font:inherit;font-size:12px;cursor:pointer">Remove all</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#d1d1d6">
+              <span>{{ itemCount }}</span>
+              <button onClick="{{ clearItems }}" style="background:none;border:0;padding:4px 0;color:#ff9f8a;font:inherit;font-size:12px;cursor:pointer">Remove all</button>
+            </div>
+          </sc-if>
+          <input ref="{{ fileRef }}" type="file" accept="image/*" onChange="{{ onFile }}" style="display:none">
+          <sc-if value="{{ uploadError }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:12px;color:#ff9f8a">{{ uploadError }}</div>
+          </sc-if>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <main style="{{ mainStyle }}">
+    <div ref="{{ stageRef }}" onPointerDown="{{ onPanStart }}" onContextMenu="{{ onStageCtx }}" onDragOver="{{ onStageDragOver }}" onDragLeave="{{ onStageDragLeave }}" onDrop="{{ onStageDrop }}" style="position:relative;overflow:hidden;min-height:0;touch-action:none;cursor:{{ stageCursor }};background-color:{{ bgColor }}">
+      <sc-if value="{{ pickErr }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:60;padding:10px 14px;border-radius:10px;background:rgba(20,20,22,0.94);border:1px solid rgba(255,255,255,0.12);color:#f2f2f3;font-size:13px;box-shadow:0 12px 40px rgba(0,0,0,0.4);pointer-events:none">{{ pickErr }}</div>
+      </sc-if>
+      <sc-if value="{{ ctxOpen }}" hint-placeholder-val="{{ false }}">
+        <div data-no-pan="" role="menu" aria-label="Layer" onPointerDown="{{ stopProp }}" onContextMenu="{{ ctxPrevent }}" onKeyDown="{{ ctxKey }}" style="{{ ctxStyle }}">
+          <div style="padding:8px 10px 6px;font-size:11px;color:#8e8e93;display:flex;justify-content:space-between;gap:8px"><span style="font-weight:600;color:#c7c7cc">{{ ctxTitle }}</span><span>{{ ctxLayer }}</span></div>
+          <sc-for list="{{ ctxItems }}" as="ci" hint-placeholder-count="4">
+            <sc-if value="{{ ci.sep }}" hint-placeholder-val="{{ false }}">
+              <div style="height:1px;margin:4px 6px;background:rgba(255,255,255,0.08)"></div>
+            </sc-if>
+            <button role="menuitem" onClick="{{ ci.run }}" disabled="{{ ci.disabled }}" style="{{ ci.style }}">
+              <span>{{ ci.label }}</span>
+              <span style="font-size:11px;color:#6c6c70">{{ ci.hint }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ dropping }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:12px;z-index:30;display:grid;place-items:center;border:2px dashed rgba(255,255,255,0.6);border-radius:16px;background:rgba(0,0,0,0.45);color:#ffffff;font-size:15px;font-weight:600;pointer-events:none">Drop image to place it on the canvas</div>
+      </sc-if>
+      <div style="{{ bgLayerStyle }}"></div>
+      <sc-if value="{{ canvasEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;inset:0;z-index:1;display:grid;place-items:center;pointer-events:none">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 24px;border-radius:16px;background:rgba(0,0,0,0.35);color:#e5e5ea;text-align:center">
+            <div style="font-size:15px;font-weight:600">Empty canvas</div>
+            <div style="font-size:13px;line-height:1.5;color:#c7c7cc;max-width:280px">Add an icon button, glass panel or button with the + in the toolbar, or paste an image.</div>
+          </div>
+        </div>
+      </sc-if>
+      <div style="{{ zoomWrapStyle }}">
+      {{ filterSvg }}
+      <sc-for list="{{ items }}" as="it" hint-placeholder-count="0">
+        <div onPointerDown="{{ it.onDown }}" onContextMenu="{{ it.onCtx }}" style="{{ it.style }}">
+          <img src="{{ it.src }}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none">
+        </div>
+      </sc-for>
+      <sc-for list="{{ els }}" as="el" hint-placeholder-count="0">
+        <div onPointerDown="{{ el.onDown }}" onContextMenu="{{ el.onCtx }}" style="{{ el.box }}">
+          <div style="{{ el.layer }}"></div>
+          <div style="{{ el.rim }}"></div>
+          <sc-if value="{{ el.isIcon }}" hint-placeholder-val="{{ false }}">
+            <svg width="{{ el.iconSize }}" height="{{ el.iconSize }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:relative;display:block"><path d="{{ el.iconPath }}"></path></svg>
+          </sc-if>
+          <sc-if value="{{ el.isPanel }}" hint-placeholder-val="{{ false }}">
+            <div style="{{ el.panelStyle }}">
+              <div style="font-size:20px;font-weight:600;letter-spacing:-0.01em;line-height:1.25">{{ el.title }}</div>
+              <div style="font-size:14px;line-height:1.5;opacity:0.82;white-space:pre-line">{{ el.body }}</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ el.isButton }}" hint-placeholder-val="{{ false }}">
+            <span style="{{ el.labelStyle }}">{{ el.label }}</span>
+          </sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ hasElSel }}" hint-placeholder-val="{{ false }}">
+        <div onPointerDown="{{ elSel.onDown }}" onContextMenu="{{ elSel.onCtx }}" title="Drag to move" style="{{ elSel.style }}">
+          <button onPointerDown="{{ stopProp }}" onClick="{{ elSel.remove }}" aria-label="Delete element" title="Delete" style="{{ elSel.delStyle }}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+          <div onPointerDown="{{ elSel.onResize }}" title="Drag to resize" style="{{ elSel.handleStyle }}"></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+        <div onPointerDown="{{ sel.onDown }}" onContextMenu="{{ sel.onCtx }}" title="Drag to move" style="{{ sel.style }}">
+          <button onPointerDown="{{ stopProp }}" onClick="{{ sel.remove }}" aria-label="Remove image" title="Remove image" style="{{ sel.delStyle }}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+          <div onPointerDown="{{ sel.onResize }}" title="Drag to resize" style="{{ sel.handleStyle }}"></div>
+        </div>
+      </sc-if>
+      </div>
+      <div data-no-pan="" ref="{{ tbRef }}" onPointerDown="{{ stopProp }}" onDoubleClick="{{ stopProp }}" style="{{ tbStyle }}">
+        <div onPointerDown="{{ onTbDrag }}" title="Drag to move" style="width:22px;height:36px;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none">
+          <div style="display:grid;grid-template-columns:repeat(2,3px);gap:3px;opacity:0.45"><span style="width:3px;height:3px;border-radius:2px;background:#fff"></span><span style="width:3px;height:3px;border-radius:2px;background:#fff"></span><span style="width:3px;height:3px;border-radius:2px;background:#fff"></span><span style="width:3px;height:3px;border-radius:2px;background:#fff"></span><span style="width:3px;height:3px;border-radius:2px;background:#fff"></span><span style="width:3px;height:3px;border-radius:2px;background:#fff"></span></div>
+        </div>
+        <button onClick="{{ toggleAdd }}" aria-label="Add element" aria-expanded="{{ addOpen }}" title="Add element" style="{{ addBtnStyle }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        </button>
+        <button onClick="{{ toggleGlass }}" aria-label="Glass settings" aria-expanded="{{ glassOpen }}" title="Glass settings" style="{{ glassBtnStyle }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
+        </button>
+        <button onClick="{{ toggleOutput }}" aria-label="Show CSS output" aria-expanded="{{ outputOpen }}" title="CSS output" style="{{ outputBtnStyle }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"></path></svg>
+        </button>
+        <span style="width:1px;height:20px;background:rgba(255,255,255,0.12);margin:0 4px"></span>
+        <button onClick="{{ zoomOut }}" aria-label="Zoom out" title="Zoom out" style="{{ zoomOutStyle }}">−</button>
+        <button onClick="{{ zoomReset }}" aria-label="Reset zoom to 100%" title="Reset zoom and position" style="{{ zoomLabelStyle }}">{{ zoomLabel }}</button>
+        <button onClick="{{ zoomIn }}" aria-label="Zoom in" title="Zoom in (or Ctrl/Cmd + scroll, pinch)" style="{{ zoomInStyle }}">+</button>
+      </div>
+      <div data-no-pan="" role="menu" aria-label="Add element" onPointerDown="{{ stopProp }}" onDoubleClick="{{ stopProp }}" style="{{ addMenuStyle }}">
+        <div style="padding:10px 12px 6px;font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8e8e93">Add element</div>
+        <sc-for list="{{ addItems }}" as="ai" hint-placeholder-count="3">
+          <button role="menuitem" onClick="{{ ai.add }}" style="display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:#f2f2f3;font:inherit;text-align:left;cursor:pointer" style-hover="background:rgba(255,255,255,0.07)">
+            <span style="width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:10px;background:#26262a">
+              <span style="{{ ai.previewStyle }}"></span>
+            </span>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
+              <span style="font-size:13px;font-weight:600">{{ ai.label }}</span>
+              <span style="font-size:11px;color:#8e8e93">{{ ai.desc }}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasElSel }}" hint-placeholder-val="{{ false }}">
+        <div data-no-pan="" role="dialog" aria-label="{{ insp.title }} settings" onPointerDown="{{ stopProp }}" onDoubleClick="{{ stopProp }}" style="position:absolute;left:16px;top:16px;z-index:26;width:288px;max-height:calc(100% - 96px);display:flex;flex-direction:column;background:rgba(20,20,22,0.92);-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border:1px solid rgba(255,255,255,0.1);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.45);color:#f2f2f3">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 10px 10px 16px;border-bottom:1px solid rgba(255,255,255,0.08)">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <div style="font-size:13px;font-weight:600">{{ insp.title }}</div>
+              <div style="font-size:11px;color:#8e8e93">{{ insp.sub }}</div>
+            </div>
+            <button onClick="{{ insp.close }}" aria-label="Close" style="width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8e8e93;cursor:pointer" style-hover="background:rgba(255,255,255,0.08);color:#f2f2f3">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+          <div style="flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ insp.fields }}" as="f" hint-placeholder-count="5">
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#8e8e93">{{ f.label }}</span>
+                <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ false }}">
+                  <input value="{{ f.value }}" onChange="{{ f.onInput }}" aria-label="{{ f.label }}" style="height:34px;padding:0 10px;background:#0b0b0c;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#f2f2f3;font:inherit;font-size:13px;outline:none" style-focus="border-color:rgba(255,255,255,0.35)">
+                </sc-if>
+                <sc-if value="{{ f.isArea }}" hint-placeholder-val="{{ false }}">
+                  <textarea value="{{ f.value }}" onChange="{{ f.onInput }}" aria-label="{{ f.label }}" rows="3" style="resize:vertical;padding:8px 10px;background:#0b0b0c;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#f2f2f3;font:inherit;font-size:13px;line-height:1.45;outline:none" style-focus="border-color:rgba(255,255,255,0.35)"></textarea>
+                </sc-if>
+                <sc-if value="{{ f.isRange }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:10px;align-items:center">
+                    <input type="range" min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}" value="{{ f.value }}" onInput="{{ f.onInput }}" aria-label="{{ f.label }}" style="width:100%;height:24px;margin:0;accent-color:#f2f2f3;cursor:pointer">
+                    <input type="number" min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}" value="{{ f.value }}" onChange="{{ f.onInput }}" aria-label="{{ f.label }} value" style="width:60px;height:28px;padding:0 6px;background:#0b0b0c;border:1px solid rgba(255,255,255,0.12);border-radius:6px;color:#f2f2f3;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;outline:none">
+                  </div>
+                </sc-if>
+                <sc-if value="{{ f.isColor }}" hint-placeholder-val="{{ false }}">
+                  <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                    <span style="{{ f.swatch }}"><input type="color" value="{{ f.value }}" onInput="{{ f.onInput }}" aria-label="{{ f.label }}" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer"></span>
+                    <span style="flex:1;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;color:#c7c7cc">{{ f.value }}</span>
+                    <button onClick="{{ f.pick }}" aria-label="Pick from screen" title="Pick from screen" style="width:32px;height:32px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:rgba(255,255,255,0.06);color:#e5e5ea;cursor:pointer" style-hover="background:rgba(255,255,255,0.14);color:#ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 3.3a2.4 2.4 0 0 0-3.4 0L14 6.6l-1-1-1.4 1.4 1 1L5 15.6V19h3.4l7.6-7.6 1 1 1.4-1.4-1-1 3.3-3.3a2.4 2.4 0 0 0 0-3.4z"></path></svg></button>
+                  </label>
+                </sc-if>
+                <sc-if value="{{ f.isSeg }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;padding:2px;gap:2px;background:#0b0b0c;border-radius:8px">
+                    <sc-for list="{{ f.options }}" as="o" hint-placeholder-count="2">
+                      <button onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ f.isIcons }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">
+                    <sc-for list="{{ f.options }}" as="o" hint-placeholder-count="10">
+                      <button onClick="{{ o.pick }}" aria-label="{{ o.label }}" title="{{ o.label }}" aria-pressed="{{ o.on }}" style="{{ o.style }}">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ o.path }}"></path></svg>
+                      </button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,0.08)">
+            <button onClick="{{ insp.duplicate }}" title="Duplicate" style="height:34px;border:0;border-radius:8px;background:rgba(255,255,255,0.08);color:#f2f2f3;font:inherit;font-size:12px;cursor:pointer">Duplicate</button>
+            <button onClick="{{ insp.front }}" title="Bring to front" style="height:34px;border:0;border-radius:8px;background:rgba(255,255,255,0.08);color:#f2f2f3;font:inherit;font-size:12px;cursor:pointer">Front</button>
+            <button onClick="{{ insp.back }}" title="Send to back" style="height:34px;border:0;border-radius:8px;background:rgba(255,255,255,0.08);color:#f2f2f3;font:inherit;font-size:12px;cursor:pointer">Back</button>
+            <button onClick="{{ insp.remove }}" title="Delete element" style="height:34px;border:0;border-radius:8px;background:rgba(255,107,90,0.16);color:#ff9f8a;font:inherit;font-size:12px;font-weight:600;cursor:pointer">Delete</button>
+          </div>
+        </div>
+      </sc-if>
+      <div data-no-pan="" role="dialog" aria-label="Glass settings" onPointerDown="{{ stopProp }}" onDoubleClick="{{ stopProp }}" style="{{ glassDlgStyle }}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 10px 10px 16px;border-bottom:1px solid rgba(255,255,255,0.08)">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="font-size:13px;font-weight:600;color:#f2f2f3">Glass settings</div>
+            <div style="font-size:11px;color:#8e8e93">Applies to every glass element</div>
+          </div>
+          <button onClick="{{ closeGlass }}" aria-label="Close glass settings" style="width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8e8e93;cursor:pointer" style-hover="background:rgba(255,255,255,0.08);color:#f2f2f3">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.08)">
+          <span style="{{ tintSwatch }}"></span>
+          <span style="flex:1;font-size:12px;color:#c7c7cc">Tint <span style="font-family:ui-monospace,'SF Mono',Menlo,monospace;color:#8e8e93">{{ tintHex }}</span></span>
+          <button onClick="{{ pickTint }}" title="Pick the tint colour from anywhere on screen" style="height:30px;padding:0 10px;display:flex;align-items:center;gap:6px;border:0;border-radius:8px;background:rgba(255,255,255,0.08);color:#f2f2f3;font:inherit;font-size:12px;cursor:pointer" style-hover="background:rgba(255,255,255,0.14)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 3.3a2.4 2.4 0 0 0-3.4 0L14 6.6l-1-1-1.4 1.4 1 1L5 15.6V19h3.4l7.6-7.6 1 1 1.4-1.4-1-1 3.3-3.3a2.4 2.4 0 0 0 0-3.4z"></path></svg>Pick from screen</button>
+        </div>
+        <div style="flex:1;min-height:0;overflow-y:auto;padding:6px 4px 8px">
+          <div ref="{{ dialRef }}" style="position:relative;min-height:120px"></div>
+          <sc-if value="{{ dialError }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:10px 12px;font-size:12px;color:#ff9f8a">The glass controls failed to load. Reload the page to try again.</div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <aside aria-label="Output" aria-hidden="{{ outputHidden }}" style="{{ outputStyle }}">
+      <div style="width:460px;height:100%;display:flex;flex-direction:column;min-height:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 16px;border-bottom:1px solid rgba(255,255,255,0.06)">
+          <div style="display:flex;gap:4px;align-items:center">
+            <span style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8e8e93;margin-right:10px">Output</span>
+            <button onClick="{{ showCss }}" style="{{ cssTabStyle }}">CSS</button>
+            <sc-if value="{{ hasSvg }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ showSvg }}" style="{{ svgTabStyle }}">SVG filter</button>
+            </sc-if>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <sc-if value="{{ showMapDownload }}" hint-placeholder-val="{{ false }}">
+              <a href="{{ mapUrl }}" download="glass-lens-map.png" style="height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);color:#e5e5ea;font-size:12px;display:flex;align-items:center;text-decoration:none">Map</a>
+            </sc-if>
+            <button onClick="{{ copy }}" style="height:28px;padding:0 14px;border-radius:8px;border:none;background:#f2f2f3;color:#111;font-size:12px;font-weight:600;cursor:pointer" style-hover="background:#ffffff">{{ copyLabel }}</button>
+            <button onClick="{{ toggleOutput }}" aria-label="Close output" title="Close" style="width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8e8e93;cursor:pointer" style-hover="background:rgba(255,255,255,0.08);color:#f2f2f3">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+        </div>
+        <pre style="{{ preStyle }}"><sc-for list="{{ lines }}" as="l" hint-placeholder-count="12"><div><span style="color:{{ l.aColor }}">{{ l.a }}</span><span style="color:#7cb4ff">{{ l.p }}</span><span>{{ l.v }}</span></div></sc-for></pre>
+      </div>
+    </aside>
+  </main>
+  <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ onBackdrop }}" onKeyDown="{{ onModalKey }}" style="position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,0.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)">
+      <div role="dialog" aria-modal="true" aria-label="{{ modalTitle }}" style="width:100%;max-width:460px;max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:#151517;border:1px solid rgba(255,255,255,0.1);border-radius:16px;box-shadow:0 30px 90px rgba(0,0,0,0.6);color:#f2f2f3">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 12px 14px 20px;border-bottom:1px solid rgba(255,255,255,0.08)">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="font-size:15px;font-weight:600">{{ modalTitle }}</div>
+            <div style="font-size:12px;color:#8e8e93">{{ modalSub }}</div>
+          </div>
+          <button onClick="{{ closeModal }}" aria-label="Close" style="width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8e8e93;cursor:pointer" style-hover="background:rgba(255,255,255,0.08);color:#f2f2f3">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+
+        <sc-if value="{{ isSaveModal }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px">
+            <label style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:12px;color:#a1a1a8">Name</span>
+              <input value="{{ saveName }}" onChange="{{ onSaveName }}" onKeyDown="{{ onSaveKey }}" autoFocus="{{ true }}" placeholder="e.g. Clear pill" style="height:40px;padding:0 12px;background:#0b0b0c;border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#f2f2f3;font:inherit;font-size:14px;outline:none" style-focus="border-color:rgba(255,255,255,0.4)">
+            </label>
+            <div style="font-size:12px;line-height:1.5;color:#8e8e93">{{ saveHint }}</div>
+            <div style="padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.04);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11.5px;line-height:1.7;color:#c7c7cc;white-space:pre-line">{{ saveSummary }}</div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button onClick="{{ closeModal }}" style="height:38px;padding:0 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:#f2f2f3;font:inherit;font-size:13px;cursor:pointer">Cancel</button>
+              <button onClick="{{ doSave }}" disabled="{{ saveDisabled }}" style="{{ saveBtnStyle }}">{{ saveLabel }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isLoadModal }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1;min-height:0;overflow-y:auto;padding:8px 10px">
+            <sc-if value="{{ noVariants }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:28px 12px;text-align:center;font-size:13px;line-height:1.5;color:#8e8e93">No saved variants yet.<br>Save the current glass to start a list.</div>
+            </sc-if>
+            <sc-for list="{{ variantRows }}" as="vr" hint-placeholder-count="3">
+              <div style="{{ vr.rowStyle }}">
+                <span style="{{ vr.dotStyle }}"></span>
+                <sc-if value="{{ vr.editing }}" hint-placeholder-val="{{ false }}">
+                  <input value="{{ vr.draft }}" onChange="{{ vr.onDraft }}" onKeyDown="{{ vr.onDraftKey }}" autoFocus="{{ true }}" aria-label="New name" style="flex:1;min-width:0;height:34px;padding:0 10px;background:#0b0b0c;border:1px solid rgba(255,255,255,0.3);border-radius:8px;color:#f2f2f3;font:inherit;font-size:13px;outline:none">
+                  <button onClick="{{ vr.commitRename }}" style="height:34px;padding:0 12px;border-radius:8px;border:0;background:#f2f2f3;color:#111113;font:inherit;font-size:12px;font-weight:600;cursor:pointer">Rename</button>
+                </sc-if>
+                <sc-if value="{{ vr.viewing }}" hint-placeholder-val="{{ true }}">
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ vr.name }}</span>
+                    <span style="font-size:11px;color:#8e8e93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ vr.meta }}</span>
+                  </div>
+                  <sc-if value="{{ vr.confirming }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ vr.cancelDelete }}" style="height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:#f2f2f3;font:inherit;font-size:12px;cursor:pointer">Keep</button>
+                    <button onClick="{{ vr.remove }}" style="height:32px;padding:0 10px;border-radius:8px;border:0;background:#ff6b5a;color:#1a0b08;font:inherit;font-size:12px;font-weight:600;cursor:pointer">Delete</button>
+                  </sc-if>
+                  <sc-if value="{{ vr.idle }}" hint-placeholder-val="{{ true }}">
+                    <button onClick="{{ vr.load }}" style="{{ vr.loadStyle }}">{{ vr.loadLabel }}</button>
+                    <button onClick="{{ vr.share }}" aria-label="Share {{ vr.name }}" title="Share" style="width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8e8e93;cursor:pointer" style-hover="background:rgba(255,255,255,0.08);color:#f2f2f3"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg></button>
+                    <button onClick="{{ vr.startRename }}" aria-label="Rename {{ vr.name }}" title="Rename" style="width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8e8e93;cursor:pointer" style-hover="background:rgba(255,255,255,0.08);color:#f2f2f3">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>
+                    </button>
+                    <button onClick="{{ vr.askDelete }}" aria-label="Delete {{ vr.name }}" title="Delete" style="width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#8e8e93;cursor:pointer" style-hover="background:rgba(255,107,90,0.14);color:#ff9f8a">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"></path></svg>
+                    </button>
+                  </sc-if>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px 16px;border-top:1px solid rgba(255,255,255,0.08)">
+            <button onClick="{{ openImport }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:#f2f2f3;font:inherit;font-size:13px;cursor:pointer">Import…</button>
+            <button onClick="{{ openSave }}" style="height:36px;padding:0 14px;border-radius:8px;border:0;background:#f2f2f3;color:#111113;font:inherit;font-size:13px;font-weight:600;cursor:pointer">+ Save current</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isShareModal }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:13px;line-height:1.5;color:#c7c7cc">Send this code to anyone. They paste it into <b>Import</b> (or anywhere on the canvas) to load the same glass.</div>
+            <textarea readonly="{{ true }}" value="{{ shareCode }}" onFocus="{{ selectAll }}" aria-label="Share code" rows="4" style="resize:none;padding:10px 12px;background:#0b0b0c;border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#e5e5ea;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11.5px;line-height:1.5;word-break:break-all;outline:none"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span style="font-size:12px;color:#6ee7b7">{{ shareStatus }}</span>
+              <div style="display:flex;gap:8px">
+                <button onClick="{{ copyJson }}" style="height:38px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:transparent;color:#f2f2f3;font:inherit;font-size:13px;cursor:pointer">Copy as JSON</button>
+                <button onClick="{{ copyShare }}" style="height:38px;padding:0 16px;border-radius:8px;border:0;background:#f2f2f3;color:#111113;font:inherit;font-size:13px;font-weight:600;cursor:pointer">Copy code</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isImportModal }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px">
+            <textarea value="{{ importText }}" onChange="{{ onImportText }}" autoFocus="{{ true }}" aria-label="Glass code" rows="4" placeholder="Paste a glass code or JSON here" style="resize:vertical;padding:10px 12px;background:#0b0b0c;border:1px solid rgba(255,255,255,0.14);border-radius:8px;color:#e5e5ea;font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11.5px;line-height:1.5;word-break:break-all;outline:none" style-focus="border-color:rgba(255,255,255,0.4)"></textarea>
+            <sc-if value="{{ importOk }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:12px 14px;border-radius:10px;background:rgba(110,231,183,0.08);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11.5px;line-height:1.7;color:#c7c7cc;white-space:pre-line">{{ importSummary }}</div>
+            </sc-if>
+            <sc-if value="{{ importBad }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:12px;color:#ff9f8a">That doesn’t look like a glass code. Paste the full code or JSON you were sent.</div>
+            </sc-if>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button onClick="{{ importSave }}" disabled="{{ importDisabled }}" style="{{ importSecStyle }}">Save as variant</button>
+              <button onClick="{{ importApply }}" disabled="{{ importDisabled }}" style="{{ importPriStyle }}">Apply</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const PRESETS = [
+  { id: 'none', label: 'None', css: 'none' },
+  { id: 'aurora', label: 'Aurora', css: 'radial-gradient(circle at 22% 30%, #ff5f6d 0, transparent 38%), radial-gradient(circle at 78% 24%, #4f7dff 0, transparent 42%), radial-gradient(circle at 58% 82%, #18c79c 0, transparent 40%)' },
+  { id: 'stripes', label: 'Stripes', css: 'repeating-linear-gradient(45deg, #f2f2f2 0 16px, #151515 16px 32px)' },
+  { id: 'grid', label: 'Grid', css: 'linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px) 0 0/8px 8px, linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px) 0 0/8px 8px' },
+  { id: 'valley', label: 'Valley', css: 'radial-gradient(ellipse 70% 38% at 18% 100%, #16222f 0 98%, transparent 100%), radial-gradient(ellipse 80% 46% at 82% 104%, #0d1822 0 98%, transparent 100%), radial-gradient(ellipse 60% 30% at 50% 96%, #213548 0 98%, transparent 100%), radial-gradient(circle at 62% 42%, rgba(255,226,170,.9) 0 3%, rgba(255,170,110,.35) 9%, transparent 30%), linear-gradient(180deg, #f6b26b 0%, #e8776a 36%, #6a4f8f 62%, #1f2a44 100%)' },
+  { id: 'lake', label: 'Lake', css: 'linear-gradient(180deg, #8fc4e3 0%, #e4f2f8 46%, #3b7da0 47%, #1b4a68 74%, #0f2c42 100%)' },
+  { id: 'fog', label: 'Fog', css: 'radial-gradient(ellipse 90% 40% at 30% 60%, rgba(255,255,255,.55) 0, transparent 70%), radial-gradient(ellipse 80% 35% at 75% 40%, rgba(255,255,255,.4) 0, transparent 70%), linear-gradient(180deg, #d5dde1 0%, #94a8b2 55%, #50666f 100%)' },
+  { id: 'paint', label: 'Paint', css: 'radial-gradient(circle at 20% 25%, #ff7ab8 0, transparent 34%), radial-gradient(circle at 80% 30%, #ffd166 0, transparent 32%), radial-gradient(circle at 60% 75%, #3ddc97 0, transparent 36%), radial-gradient(circle at 18% 82%, #5b6cff 0, transparent 38%), #1a1030' },
+  { id: 'city', label: 'City', css: 'radial-gradient(circle at 20% 70%, rgba(255,214,120,.9) 0 1.5px, transparent 2.5px) 0 0/34px 46px, radial-gradient(circle at 70% 40%, rgba(255,214,120,.8) 0 1.5px, transparent 2.5px) 0 0/28px 38px, repeating-linear-gradient(90deg, #171a33 0 46px, #232852 46px 80px, #12142a 80px 118px), linear-gradient(180deg, #2a2f63 0%, #ff8a5c 100%)' },
+];
+const ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
+const SWATCHES = ['#000000', '#1c1c1e', '#3a3a3c', '#f5f5f7', '#0b2a4a', '#3b1f4f'];
+const BG_KEY = 'glassPlayground.bg', UP_KEY = 'glassPlayground.uploads';
+const IS_CHROMIUM = typeof window !== 'undefined' && !!window.chrome;
+// Pasted images are kept as their original files in IndexedDB (lossless, much more room than localStorage).
+const IDB = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('glass-playground', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('images');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const run = (mode, fn) => open().then(db => new Promise((res, rej) => {
+    const t = db.transaction('images', mode), req = fn(t.objectStore('images'));
+    t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  }));
+  return { put: (k, v) => run('readwrite', st => st.put(v, k)), get: k => run('readonly', st => st.get(k)), del: k => run('readwrite', st => st.delete(k)) };
+})();
+// Shareable glass codes: "glass1." + base64(JSON). Import also accepts the raw JSON.
+function encodeGlass(name, dial) {
+  const json = JSON.stringify({ app: 'glass-playground', v: 1, name: name || 'Shared glass', glass: dial });
+  return 'glass1.' + btoa(unescape(encodeURIComponent(json))).replace(/=+$/, '');
+}
+function decodeGlass(text) {
+  let t = String(text || '').trim(); if (!t) return null;
+  let obj = null;
+  try {
+    const m = /glass1\.([A-Za-z0-9+/_-]+)/.exec(t);
+    if (m) { let b = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '='; obj = JSON.parse(decodeURIComponent(escape(atob(b)))); }
+    else obj = JSON.parse(t);
+  } catch (e) { return null; }
+  if (!obj || typeof obj !== 'object') return null;
+  const dial = obj.glass && typeof obj.glass === 'object' ? obj.glass : obj;
+  const known = ['light', 'refraction', 'depth', 'dispersion', 'frost', 'splay', 'rim', 'surface', 'innerShadow'];
+  if (!known.some(k => k in dial)) return null;
+  // Normalise through the glass model so missing or odd values fall back to defaults.
+  return { name: typeof obj.name === 'string' ? obj.name.slice(0, 60) : 'Imported glass', dial: vToDial(merge(DEFAULTS, dialToV(dial))) };
+}
+const EL_ICONS = {
+  share: 'M18 2.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5M6 9.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5M18 16.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4',
+  heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+  plus: 'M12 5v14M5 12h14',
+  play: 'M8 5l11 7-11 7z',
+  search: 'M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14M16 16l4.5 4.5',
+  close: 'M6 6l12 12M18 6L6 18',
+  bookmark: 'M6 4h12v16l-6-4-6 4z',
+  bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
+  mic: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',
+  sliders: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5a2 2 0 1 1 0 4a2 2 0 1 1 0-4M9 15a2 2 0 1 1 0 4a2 2 0 1 1 0-4',
+};
+const EL_NAMES = { icon: 'Icon button', panel: 'Glass panel', button: 'Button' };
+function makeEl(type) {
+  const id = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  if (type === 'icon') return { id, type, x: 0, y: 0, w: 112, h: 112, r: 56, shape: 'circle', surface: 'glass', icon: 'share', iconSize: 36, color: '#ffffff', fill: '#2c2c30' };
+  if (type === 'panel') return { id, type, x: 0, y: 0, w: 320, h: 200, r: 28, surface: 'glass', padding: 24, title: 'Glass panel', body: 'Add a short description here.', align: 'left', color: '#ffffff', fill: '#1c1c1e' };
+  return { id, type: 'button', x: 0, y: 0, w: 160, h: 48, r: 24, style: 'solid', label: 'Button', fontSize: 16, color: '#111113', fill: '#ffffff' };
+}
+const elGlass = el => el.type === 'button' ? el.style === 'glass' : el.surface !== 'solid';
+const elR = el => Math.max(0, Math.round(el.type === 'icon' && el.shape !== 'rounded' ? Math.min(el.w, el.h) / 2 : Math.min(el.r || 0, el.w / 2, el.h / 2)));
+const SAMPLE_HTML = `<div style="text-align:center;font-size:30px;font-weight:400;letter-spacing:.01em;opacity:.9">Drafted</div>`;
+const DEFAULTS = {
+  size: { width: 300, height: 104, radius: 52, padding: 20 },
+  frost: { blur: 0, saturate: 1, texture: 0 },
+  tint: { color: '#ffffff', opacity: 0.06, sheen: 0 },
+  rim: { width: 1, falloff: 0.5, bright: 1, faint: 0.05, angle: 315, spread: 30, bevel: 25, bevelSize: 10 },
+  edge: { highlight: 0, glow: 0, glowSize: 16, ishOpacity: 0, ishBlur: 12, ishY: 4, ishColor: '#000000' },
+  shadow: { y: 10, blur: 30, opacity: 0 },
+  refraction: { mode: IS_CHROMIUM ? 'lens' : 'off', strength: 35, bezel: 10, dispersion: 0, frequency: 0.012 },
+};
+const SHADOW_FIELDS = [['y', 'Offset Y', -40, 80, 1], ['blur', 'Blur', 0, 160, 1], ['opacity', 'Opacity', 0, 1, 0.01]];
+const SIZE_FIELDS = [['width', 'Width', 0, 720, 1], ['height', 'Height', 0, 560, 1], ['radius', 'Radius', 0, 200, 1], ['padding', 'Padding', 0, 64, 1]];
+const CONFIG = {
+  light: { angle: [-45, -180, 180, 1], intensity: [100, 0, 100, 1] },
+  refraction: [35, 0, 200, 1],
+  depth: [10, 2, 60, 0.01],
+  dispersion: [0, 0, 100, 1],
+  frost: [0, 0, 100, 0.01],
+  splay: [30, 0, 100, 1],
+  innerShadow: { _collapsed: true, color: { type: 'color', default: '#000000' }, opacity: [0, 0, 100, 1], blur: [12, 0, 60, 0.5], offsetY: [4, -30, 30, 1] },
+  rim: { width: [1, 0, 4, 0.1], softness: [0.5, 0, 2, 0.1], base: [5, 0, 100, 1], edgeLight: [25, 0, 100, 1], edgeLightSize: [10, 0, 40, 1] },
+  surface: { _collapsed: true, tint: { type: 'color', default: '#ffffff' }, tintAmount: [6, 0, 100, 1], saturation: [100, 0, 300, 1], frostTexture: [0, 0, 100, 1], sheen: [0, 0, 100, 1], innerGlow: [0, 0, 100, 1], glowSize: [16, 0, 80, 1] },
+  reset: { type: 'action', label: 'Reset glass' },
+};
+// The six dials map onto the full glass model; everything else stays fixed.
+function dialToV(d) {
+  d = d || {};
+  const n = (x, f) => (typeof x === 'number' && isFinite(x) ? x : f);
+  const light = d.light || {}, sf = d.surface || {}, ish = d.innerShadow || {};
+  return {
+    frost: { blur: n(d.frost, 0), saturate: n(sf.saturation, 100) / 100, texture: n(sf.frostTexture, 0) },
+    tint: { color: typeof sf.tint === 'string' && sf.tint ? sf.tint : '#ffffff', opacity: n(sf.tintAmount, 6) / 100, sheen: n(sf.sheen, 0) / 100 },
+    rim: { ...DEFAULTS.rim, width: n((d.rim || {}).width, 1), falloff: Math.min(2, Math.max(0, n((d.rim || {}).softness, 0.5))), faint: n((d.rim || {}).base, 5) / 100, bevel: n((d.rim || {}).edgeLight, 25), bevelSize: n((d.rim || {}).edgeLightSize, 10), angle: (n(light.angle, -45) + 360) % 360, bright: n(light.intensity, 100) / 100, spread: n(d.splay, 30) },
+    edge: { highlight: 0, glow: n(sf.innerGlow, 0) / 100, glowSize: n(sf.glowSize, 16), ishOpacity: n(ish.opacity, 0) / 100, ishBlur: n(ish.blur, 12), ishY: n(ish.offsetY, 4), ishColor: typeof ish.color === 'string' && ish.color ? ish.color : '#000000' },
+    refraction: { ...DEFAULTS.refraction, strength: n(d.refraction, 35), bezel: n(d.depth, 10), dispersion: n(d.dispersion, 0) },
+  };
+}
+function vToDial(v) {
+  return {
+    light: { angle: ((v.rim.angle + 180) % 360 + 360) % 360 - 180, intensity: Math.round(v.rim.bright * 100) },
+    refraction: v.refraction.strength, depth: v.refraction.bezel, dispersion: v.refraction.dispersion || 0,
+    frost: v.frost.blur, splay: v.rim.spread || 0,
+    rim: { width: v.rim.width, softness: v.rim.falloff, base: Math.round(v.rim.faint * 100), edgeLight: v.rim.bevel ?? 25, edgeLightSize: v.rim.bevelSize ?? 10 },
+    innerShadow: { color: v.edge.ishColor || '#000000', opacity: Math.round((v.edge.ishOpacity || 0) * 100), blur: v.edge.ishBlur ?? 12, offsetY: v.edge.ishY ?? 4 },
+    surface: { tint: v.tint.color, tintAmount: Math.round(v.tint.opacity * 100), saturation: Math.round((v.frost.saturate ?? 1) * 100), frostTexture: v.frost.texture || 0, sheen: Math.round(v.tint.sheen * 100), innerGlow: Math.round(v.edge.glow * 100), glowSize: v.edge.glowSize },
+  };
+}
+
+const grainUrl = t => `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  ${+(t / 100 * 0.35).toFixed(3)} 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+function merge(a, b) {
+  const o = { ...a };
+  for (const k in b || {}) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? merge(a[k] || {}, b[k]) : b[k];
+  return o;
+}
+function rgba(color, alpha) {
+  const a = +alpha.toFixed(3);
+  const m = /^#([0-9a-f]{3,8})$/i.exec(color || '');
+  if (m) {
+    let h = m[1];
+    if (h.length <= 4) h = h.split('').map(c => c + c).join('');
+    const n = parseInt(h.slice(0, 6), 16);
+    return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${a})`;
+  }
+  return `color-mix(in srgb, ${color} ${Math.round(a * 100)}%, transparent)`;
+}
+function lensMap(w, h, r, bezel) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+  r = Math.min(r, w / 2, h / 2);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2;
+    const qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0), ol = Math.hypot(ox, oy);
+    const t = -(ol + Math.min(Math.max(qx, qy), 0) - r);
+    let dx = 0, dy = 0;
+    if (t > 0 && t < bezel) {
+      let a = 1 - t / bezel; a = a * a;
+      let nx, ny;
+      if (qx > 0 && qy > 0) { nx = ox / ol * Math.sign(px); ny = oy / ol * Math.sign(py); }
+      else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
+      dx = -nx * a; dy = -ny * a;
+    }
+    const i = (y * w + x) * 4;
+    d[i] = 128 + dx * 127; d[i + 1] = 128 + dy * 127; d[i + 2] = 128; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c.toDataURL('image/png');
+}
+
+class Component extends DCLogic {
+  _onWinResize = () => this.forceUpdate();
+  dialRef = React.createRef();
+  fileRef = React.createRef();
+  stageRef = React.createRef();
+  tbRef = React.createRef();
+  state = (() => {
+    let bg = { color: '#454f60', sel: 'grid' }, uploads = [];
+    try { bg = { ...bg, ...JSON.parse(localStorage.getItem(BG_KEY) || '{}') }; } catch (e) {}
+    try { uploads = JSON.parse(localStorage.getItem(UP_KEY) || '[]'); } catch (e) {}
+    let variants = [], activeId = null;
+    try { variants = JSON.parse(localStorage.getItem('glass-variants') || '[]'); activeId = localStorage.getItem('glass-variant-active'); } catch (e) {}
+    if (!variants.some(x => x.id === activeId)) activeId = null;
+    const act = variants.find(x => x.id === activeId);
+    let html = SAMPLE_HTML;
+    try { const sh = localStorage.getItem('glass-content-html'); if (sh !== null) html = sh; } catch (e) {}
+    let content = { visible: true, tone: 'light', editor: 'visual', valign: 'middle' };
+    try { content = { ...content, ...JSON.parse(localStorage.getItem('glass-content-settings') || '{}') }; } catch (e) {}
+    return { content, html, variants, activeId, outOpen: (() => { try { return !!localStorage.getItem('glass-output-open'); } catch (e) { return false; } })(), modal: null, saveName: '', renaming: null, confirmDel: null, v: { ...DEFAULTS }, bg, uploads, pos: { x: 0, y: 0 }, zoom: 1, pan: { x: 0, y: 0 }, selItem: null, srcs: {}, selEl: null, addOpen: false, ctx: null, order: (() => { try { const a = JSON.parse(localStorage.getItem('glass-layer-order') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(), elMaps: {}, elMapVer: 0, els: (() => { try { const a = JSON.parse(localStorage.getItem('glass-elements') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id && x.type) : []; } catch (e) { return []; } })(), items: (() => { try { const a = JSON.parse(localStorage.getItem('glass-canvas-items') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(), glassOpen: false, tb: (() => { try { return JSON.parse(localStorage.getItem('glass-toolbar-pos') || 'null'); } catch (e) { return null; } })(), dragging: false, tab: 'css', copied: false, mapUrl: '', mapVer: 0, uploadError: '', dialError: false };
+  })();
+
+  componentDidMount() {
+    this.loadBlobs();
+    this.syncRte();
+    window.addEventListener('resize', this._onWinResize);
+    window.addEventListener('paste', this._onPaste);
+    requestAnimationFrame(() => { if (!this.dead) this.forceUpdate(); });
+    let tries = 0;
+    const boot = () => {
+      if (this.dead) return;
+      const DK = window.DialKit;
+      if (!DK || !this.dialRef.current) { if (++tries > 100) return this.setState({ dialError: true }); return this.t = setTimeout(boot, 100); }
+      this.root = DK.createDialRoot({ theme: 'dark', mode: 'inline', target: this.dialRef.current });
+      this.kit = DK.createDialKit('Glass', CONFIG, {
+        id: 'glass-playground-v11', persist: true,
+        onAction: p => { if (p === 'reset') this.kit.resetValues(); },
+      });
+      this.setState(s => ({ v: { ...dialToV(this.kit.values), size: s.v.size, shadow: s.v.shadow } }));
+      this.kit.subscribe(() => this.setState(s => ({ v: { ...dialToV(this.kit.values), size: s.v.size, shadow: s.v.shadow } })));
+    };
+    boot();
+    this.updateMap();
+    const st = this.stageRef.current;
+    if (st) {
+      this._wheel = e => {
+        if (e.target.closest && e.target.closest('[data-no-pan]')) return;
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+          const r = st.getBoundingClientRect(), cx = e.clientX - r.left - r.width / 2, cy = e.clientY - r.top - r.height / 2;
+          this.setState(s => { const z2 = Math.max(0.25, Math.min(8, s.zoom * Math.exp(-e.deltaY * 0.01))), k = z2 / s.zoom; return { zoom: z2, pan: { x: cx - (cx - s.pan.x) * k, y: cy - (cy - s.pan.y) * k } }; });
+        } else this.setState(s => ({ pan: { x: s.pan.x - e.deltaX, y: s.pan.y - e.deltaY } }));
+      };
+      this._wheelEl = st;
+      st.addEventListener('wheel', this._wheel, { passive: false });
+    }
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this._onWinResize);
+    window.removeEventListener('paste', this._onPaste);
+    if (this._wheelEl) this._wheelEl.removeEventListener('wheel', this._wheel);
+    this.dead = true; clearTimeout(this.t); clearTimeout(this.mt);
+    try { this.kit && this.kit.destroy(); this.root && this.root.destroy(); } catch (e) {}
+  }
+  componentDidUpdate() {
+    this.loadBlobs();
+    this.updateMap();
+    if (!this._emt) this._emt = setTimeout(() => { this._emt = null; this.updateElMaps(); }, 60);
+    this.syncRte();
+  }
+  rteRef = React.createRef();
+  get rte() { return this.rteRef.current; }
+  cardHtmlRef = React.createRef();
+  syncRte() {
+    const el = this.rteRef.current, html = this.state.html;
+    if (el) {
+      if (document.activeElement !== el && el.innerHTML !== html) el.innerHTML = html;
+      if (el !== this._rteBound) {
+        this._rteBound = el;
+        const pull = () => { if (el.innerHTML !== this.state.html) this.setHtml(el.innerHTML); };
+        ['input', 'keyup', 'blur', 'paste', 'cut'].forEach(ev => el.addEventListener(ev, () => setTimeout(pull, 0)));
+      }
+    }
+    const c = this.cardHtmlRef.current;
+    if (c && c.innerHTML !== html) c.innerHTML = html;
+  }
+  setContent(p) { const content = { ...this.state.content, ...p }; this.setState({ content }); try { localStorage.setItem('glass-content-settings', JSON.stringify(content)); } catch (e) {} }
+  restoreSel() {
+    if (!this.rte) return;
+    this.rte.focus();
+    if (this.sel) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(this.sel); }
+  }
+  exec(cmd, val, css = true) {
+    if (!this.rte) return;
+    this.restoreSel();
+    document.execCommand('styleWithCSS', false, css);
+    document.execCommand(cmd, false, val);
+    this.setHtml(this.rte.innerHTML);
+  }
+  applyStyle(prop, val) {
+    const el = this.rte; if (!el || !val) return;
+    this.restoreSel();
+    const s = window.getSelection();
+    const r = s.rangeCount ? s.getRangeAt(0) : null;
+    const isBlock = n => n.nodeType === 1 && !getComputedStyle(n).display.startsWith('inline');
+    const blocksIn = r && !r.collapsed ? [...el.querySelectorAll('*')].filter(n => isBlock(n) && r.intersectsNode(n) && ![...n.children].some(isBlock)) : [];
+    if (blocksIn.length > 1 || (blocksIn.length === 1 && r.toString().trim() === blocksIn[0].textContent.trim())) {
+      blocksIn.forEach(n => { n.style.setProperty(prop, val); n.querySelectorAll('*').forEach(c => c.style && c.style.removeProperty(prop)); });
+    } else if (r && !r.collapsed && el.contains(r.commonAncestorContainer)) {
+      const frag = r.extractContents();
+      frag.querySelectorAll('*').forEach(n => n.style && n.style.removeProperty(prop));
+      const span = document.createElement('span');
+      span.style.setProperty(prop, val);
+      if (prop === 'opacity' || prop === 'line-height') span.style.display = 'inline-block';
+      span.appendChild(frag);
+      r.insertNode(span);
+      const nr = document.createRange(); nr.selectNodeContents(span); s.removeAllRanges(); s.addRange(nr); this.sel = nr.cloneRange();
+    } else {
+      let n = r ? r.startContainer : null;
+      if (n && n.nodeType === 3) n = n.parentElement;
+      while (n && n !== el && getComputedStyle(n).display.startsWith('inline')) n = n.parentElement;
+      if (!n || !el.contains(n)) n = el.firstElementChild || el;
+      if (n === el) { [...el.children].forEach(c => c.style.setProperty(prop, val)); } else n.style.setProperty(prop, val);
+    }
+    this.setHtml(el.innerHTML);
+  }
+  applySize(px) {
+    if (!this.rte) return;
+    this.exec('fontSize', '7', false);
+    this.rte.querySelectorAll('font[size="7"]').forEach(f => {
+      const s = document.createElement('span'); s.style.fontSize = px + 'px';
+      while (f.firstChild) s.appendChild(f.firstChild);
+      f.replaceWith(s);
+    });
+    this.setHtml(this.rte.innerHTML);
+  }
+  updateMap() {
+    const { size, refraction } = this.state.v;
+    if (refraction.mode !== 'lens') return;
+    const key = [Math.round(size.width), Math.round(size.height), size.radius, refraction.bezel].join('x');
+    if (key === this.mapKey) return;
+    this.mapKey = key;
+    clearTimeout(this.mt);
+    this.mt = setTimeout(() => this.setState(s => ({ mapUrl: lensMap(Math.max(1, Math.round(size.width)), Math.max(1, Math.round(size.height)), size.radius, refraction.bezel), mapVer: s.mapVer + 1 })), 40);
+  }
+  setHtml(html) { if (this.state.content && !this.state.content.visible) this.setContent({ visible: true }); this.setState({ html }); try { localStorage.setItem('glass-content-html', html); } catch (e) {} }
+  saveVariants(variants, activeId) {
+    this.setState({ variants, activeId });
+    try { localStorage.setItem('glass-variants', JSON.stringify(variants)); localStorage.setItem('glass-variant-active', activeId || ''); } catch (e) {}
+  }
+  variantVals() {
+    const out = {};
+    ['frost', 'tint', 'rim', 'edge', 'refraction'].forEach(k => { out[k] = { ...this.state.v[k] }; });
+    return out;
+  }
+  loadVariant(x) {
+    if (this.kit) { try { this.kit.setValues(vToDial(merge(DEFAULTS, x.v || {}))); } catch (e) {} }
+    const g = merge(DEFAULTS, x.v || {});
+    this.setState(s => ({ v: { ...s.v, frost: g.frost, tint: g.tint, rim: g.rim, edge: g.edge, refraction: g.refraction } }));
+    this.saveVariants(this.state.variants, x.id);
+  }
+  variantPayload() {
+    return { v: this.variantVals(), updated: Date.now() };
+  }
+  saveNamed(raw) {
+    const name = (raw || '').trim(); if (!name) return;
+    const { variants } = this.state;
+    const hit = variants.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (hit) this.saveVariants(variants.map(x => x.id === hit.id ? { ...x, name, ...this.variantPayload() } : x), hit.id);
+    else { const id = 'v' + Date.now().toString(36); this.saveVariants([...variants, { id, name, ...this.variantPayload() }], id); }
+    this.setState({ modal: null });
+  }
+  renameVariant(id, raw) {
+    const name = (raw || '').trim();
+    if (name) this.saveVariants(this.state.variants.map(x => x.id === id ? { ...x, name } : x), this.state.activeId);
+    this.setState({ renaming: null });
+  }
+  deleteVariant(x) {
+    const list = this.state.variants.filter(y => y.id !== x.id);
+    this.saveVariants(list, this.state.activeId === x.id ? null : this.state.activeId);
+    this.setState({ confirmDel: null });
+  }
+  setSize(size) {
+    this.setState(s => ({ v: { ...s.v, size } }));
+    try { localStorage.setItem('glass-size', JSON.stringify(size)); } catch (e) {}
+  }
+  setShadow(shadow) {
+    this.setState(s => ({ v: { ...s.v, shadow } }));
+    try { localStorage.setItem('glass-shadow', JSON.stringify(shadow)); } catch (e) {}
+  }
+  saveBg(bg) { this.setState({ bg }); try { localStorage.setItem(BG_KEY, JSON.stringify(bg)); } catch (e) {} }
+  saveUploads(uploads) {
+    try { localStorage.setItem(UP_KEY, JSON.stringify(uploads)); this.setState({ uploads, uploadError: '' }); return true; }
+    catch (e) { this.setState({ uploadError: 'Storage is full. Remove an upload and try again.' }); return false; }
+  }
+  onFile = e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    this.useImageFile(f);
+  };
+  imageFromTransfer(dt) {
+    if (!dt) return null;
+    for (const it of dt.items || []) if (it.kind === 'file' && it.type.startsWith('image/')) return it.getAsFile();
+    for (const f of dt.files || []) if (f.type.startsWith('image/')) return f;
+    return null;
+  }
+  _onPaste = e => {
+    const t = e.target, ed = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if (ed) return;
+    const f = this.imageFromTransfer(e.clipboardData);
+    if (!f) {
+      const txt = e.clipboardData && e.clipboardData.getData('text');
+      if (txt && decodeGlass(txt)) { e.preventDefault(); this.setState({ modal: 'import', importText: txt }); }
+      return;
+    }
+    e.preventDefault();
+    this.placeImage(f);
+  };
+  copyText(txt, okMsg) {
+    const done = () => this.setState({ shareStatus: okMsg || 'Copied to clipboard' });
+    const fallback = () => {
+      const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      this.setState({ shareStatus: ok ? (okMsg || 'Copied to clipboard') : 'Select the code and copy it (Ctrl/⌘ C)' });
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+  }
+  openShare(name, v) {
+    const dial = vToDial(merge(DEFAULTS, v || {}));
+    const code = encodeGlass(name, dial);
+    this.setState({ modal: 'share', share: { name, code, json: JSON.stringify({ app: 'glass-playground', v: 1, name, glass: dial }, null, 2) }, shareStatus: '' });
+    this.copyText(code, 'Code copied to clipboard');
+  }
+  applyDial(dial) {
+    if (this.kit) { try { this.kit.setValues(dial); } catch (e) {} }
+    const g = dialToV(dial);
+    this.setState(s => ({ v: { ...s.v, frost: g.frost, tint: g.tint, rim: g.rim, edge: g.edge, refraction: g.refraction } }));
+  }
+  toWorld(clientX, clientY) {
+    const st = this.stageRef.current; if (!st) return { x: 0, y: 0 };
+    const r = st.getBoundingClientRect(), z = this.state.zoom, p = this.state.pan;
+    const cx = clientX == null ? r.width / 2 : clientX - r.left, cy = clientY == null ? r.height / 2 : clientY - r.top;
+    return { x: (cx - r.width / 2 - p.x) / z, y: (cy - r.height / 2 - p.y) / z };
+  }
+  _loading = {};
+  saveItems(items) {
+    const keep = new Set(items.map(x => x.key || x.id));
+    for (const x of this.state.items) { const k = x.key || x.id; if (x.blob && !keep.has(k)) IDB.del(k).catch(() => {}); }
+    this.setState({ items });
+    try { localStorage.setItem('glass-canvas-items', JSON.stringify(items)); if (this.state.uploadError) this.setState({ uploadError: '' }); }
+    catch (e) { this.setState({ uploadError: 'Browser storage is full, so the canvas images won’t be kept after a reload. Remove some images.' }); }
+  }
+  placeImage(f, clientX, clientY) {
+    if (!f || !f.type.startsWith('image/')) return this.setState({ uploadError: 'That file is not an image.' });
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      // Show it at its real on-screen size: a screenshot from a high-density display has 2× (or 3×) pixels.
+      // Shrink only when it wouldn't fit in the visible canvas. The file itself is kept untouched.
+      const z = this.state.zoom, st = this.stageRef.current, dpr = window.devicePixelRatio || 1;
+      const natW = img.width / dpr, natH = img.height / dpr;
+      const fit = Math.min(1, (st ? st.clientWidth * 0.9 : natW) / z / natW, (st ? st.clientHeight * 0.9 : natH) / z / natH);
+      const w = natW * fit, h = natH * fit;
+      const at = this.toWorld(clientX, clientY), id = 'i' + Date.now().toString(36);
+      const item = { id, key: id, x: Math.round(at.x - w / 2), y: Math.round(at.y - h / 2), w: Math.round(w), h: Math.round(h) };
+      const add = extra => { this.setState(s => ({ srcs: { ...s.srcs, [id]: url } })); this.saveItems([...this.state.items, { ...item, ...extra }]); this.setState({ selItem: id, selEl: null, ctx: null }); };
+      IDB.put(id, f).then(() => add({ blob: true }), () => {
+        // No IndexedDB here: fall back to a lossless copy in localStorage.
+        const rd = new FileReader(); rd.onload = () => add({ src: rd.result }); rd.onerror = () => this.setState({ uploadError: 'Could not save that image.' }); rd.readAsDataURL(f);
+      });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); this.setState({ uploadError: 'Could not read that image.' }); };
+    img.src = url;
+  }
+  loadBlobs() {
+    for (const it of this.state.items) {
+      const key = it.key || it.id;
+      if (!it.blob || this.state.srcs[key] || this._loading[key]) continue;
+      this._loading[key] = true;
+      IDB.get(key).then(b => { if (b && !this.dead) this.setState(s => ({ srcs: { ...s.srcs, [key]: URL.createObjectURL(b) } })); }, () => {});
+    }
+  }
+  onPanStart = e => {
+    if (e.button !== 0 && e.button !== 1) return;
+    const sx = e.clientX, sy = e.clientY, p0 = this.state.pan;
+    if (this.state.selItem || this.state.selEl || this.state.ctx) this.setState({ selItem: null, selEl: null, ctx: null });
+    const move = ev => this.setState({ pan: { x: p0.x + ev.clientX - sx, y: p0.y + ev.clientY - sy }, panning: true });
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); this.setState({ panning: false }); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
+  itemDrag(e, it, resize) {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const sx = e.clientX, sy = e.clientY, z = this.state.zoom, o = { ...it };
+    const rest = this.state.items.filter(x => x.id !== it.id);
+    this.setState({ selItem: it.id, selEl: null, ctx: null });
+    const move = ev => {
+      const dx = (ev.clientX - sx) / z, dy = (ev.clientY - sy) / z;
+      const n = resize ? { ...o, w: Math.max(24, Math.round(o.w + dx)), h: Math.max(24, Math.round((o.w + dx) * o.h / o.w)) } : { ...o, x: Math.round(o.x + dx), y: Math.round(o.y + dy) };
+      if (resize && n.w <= 24) n.h = Math.round(24 * o.h / o.w);
+      this.setState({ items: [...rest, n] });
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); this.saveItems(this.state.items); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  }
+  useImageFile = f => {
+    if (!f) return;
+    if (!f.type.startsWith('image/')) return this.setState({ uploadError: 'That file is not an image.' });
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1920 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const id = Date.now().toString(36);
+      if (this.saveUploads([...this.state.uploads, { id, src: c.toDataURL('image/jpeg', 0.85) }])) this.saveBg({ ...this.state.bg, sel: 'up:' + id });
+    };
+    img.onerror = () => this.setState({ uploadError: 'Could not read that image.' });
+    img.src = url;
+  };
+  openEditor() {
+    if (this.state.edOpen) return;
+    let ed = this.state.edPos;
+    const st = this.stageRef.current;
+    if (!ed && st) ed = { x: Math.max(16, st.clientWidth - 360 - 24), y: 24 };
+    this.setState({ edOpen: true, edPos: ed || { x: 24, y: 24 } });
+  }
+  onEditorDrag = e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const sx = e.clientX, sy = e.clientY, p0 = this.state.edPos || { x: 24, y: 24 }, st = this.stageRef.current;
+    const move = ev => {
+      let x = p0.x + ev.clientX - sx, y = p0.y + ev.clientY - sy;
+      if (st) { x = Math.max(-280, Math.min(st.clientWidth - 60, x)); y = Math.max(0, Math.min(st.clientHeight - 44, y)); }
+      this.setState({ edPos: { x, y }, edDragging: true });
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); this.setState({ edDragging: false }); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
+  tbXY() {
+    const st = this.stageRef.current, tb = this.tbRef.current;
+    const W = st ? st.clientWidth : 900, H = st ? st.clientHeight : 600;
+    const tw = tb ? tb.offsetWidth : 240, th = tb ? tb.offsetHeight : 46;
+    const p = this.state.tb || { x: 16, y: H - th - 16 };
+    return { x: Math.max(8, Math.min(W - tw - 8, p.x)), y: Math.max(8, Math.min(H - th - 8, p.y)), W, H, tw, th };
+  }
+  onTbDrag = e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const p0 = this.tbXY(), sx = e.clientX, sy = e.clientY;
+    const move = ev => this.setState({ tb: { x: p0.x + ev.clientX - sx, y: p0.y + ev.clientY - sy }, tbDragging: true });
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+      this.setState({ tbDragging: false });
+      try { const q = this.tbXY(); localStorage.setItem('glass-toolbar-pos', JSON.stringify({ x: q.x, y: q.y })); } catch (err) {}
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
+  onDragStart = e => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    if (this.state.selItem || this.state.selEl || this.state.ctx) this.setState({ selItem: null, selEl: null, ctx: null });
+    const sx = e.clientX, sy = e.clientY, p0 = this.state.pos, z = this.state.zoom;
+    this.setState({ dragging: true });
+    let moved = false;
+    const move = ev => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) moved = true; this.setState({ pos: { x: p0.x + (ev.clientX - sx) / z, y: p0.y + (ev.clientY - sy) / z } }); };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); this.setState({ dragging: false }); if (!moved) this.openEditor(); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
+
+  variantUi() {
+    const { variants, activeId, modal, renaming, confirmDel } = this.state;
+    const active = variants.find(x => x.id === activeId);
+    const sig = vv => JSON.stringify(vToDial(merge(DEFAULTS, vv || {})));
+    const dirty = !!active && sig(active.v) !== sig(this.state.v);
+    const v = this.state.v, sd = this.state.saveName || '';
+    const hit = sd.trim() && variants.find(x => x.name.toLowerCase() === sd.trim().toLowerCase());
+    const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+    const summ = x => { const g = vToDial(merge(DEFAULTS, x.v || {})); return `Refraction ${g.refraction} · Depth ${+(+g.depth).toFixed(1)} · Frost ${+(+g.frost).toFixed(1)} · Light ${g.light.angle}°`; };
+    const close = () => this.setState({ modal: null, renaming: null, confirmDel: null });
+    const doSave = () => this.saveNamed(sd);
+    return {
+      variantCount: variants.length ? `${variants.length} saved` : '',
+      activeName: active ? active.name : 'Unsaved glass',
+      activeDot: { width: 7, height: 7, borderRadius: 4, flex: 'none', background: active ? (dirty ? '#ffd27a' : '#6ee7b7') : 'rgba(255,255,255,0.25)' },
+      variantStatus: active ? (dirty ? 'Unsaved changes' : 'Saved') : 'Not saved',
+      openSave: () => this.setState({ modal: 'save', saveName: active ? active.name : `Variant ${variants.length + 1}`, renaming: null, confirmDel: null }),
+      openLoad: () => this.setState({ modal: 'load', renaming: null, confirmDel: null }),
+      modalOpen: !!modal,
+      isSaveModal: modal === 'save',
+      isLoadModal: modal === 'load',
+      isShareModal: modal === 'share',
+      isImportModal: modal === 'import',
+      shareCurrent: () => this.openShare(active ? active.name : 'My glass', this.state.v),
+      openImport: () => this.setState({ modal: 'import', importText: '' }),
+      shareCode: (this.state.share && this.state.share.code) || '',
+      shareStatus: this.state.shareStatus || '',
+      selectAll: e => e.target.select(),
+      copyShare: () => this.state.share && this.copyText(this.state.share.code, 'Code copied to clipboard'),
+      copyJson: () => this.state.share && this.copyText(this.state.share.json, 'JSON copied to clipboard'),
+      ...(() => {
+        const txt = this.state.importText || '', dec = txt.trim() ? decodeGlass(txt) : null, ok = !!dec;
+        const btn = (on, pri) => ({ height: 38, padding: '0 16px', borderRadius: 8, border: pri ? 0 : '1px solid rgba(255,255,255,0.14)', background: pri ? (on ? '#f2f2f3' : 'rgba(255,255,255,0.1)') : 'transparent', color: pri ? (on ? '#111113' : '#6c6c70') : (on ? '#f2f2f3' : '#6c6c70'), font: 'inherit', fontSize: 13, fontWeight: pri ? 600 : 400, cursor: on ? 'pointer' : 'default' });
+        const g = dec && dec.dial;
+        return {
+          importText: txt,
+          onImportText: e => this.setState({ importText: e.target.value }),
+          importOk: ok, importBad: !!txt.trim() && !ok, importDisabled: !ok,
+          importSummary: g ? `“${dec.name}”\nLight       ${g.light.angle}°, ${g.light.intensity}%\nRefraction  ${g.refraction}, depth ${+(+g.depth).toFixed(2)}, dispersion ${g.dispersion}\nFrost       ${+(+g.frost).toFixed(2)}, splay ${g.splay}\nRim         width ${g.rim.width}, softness ${g.rim.softness}, base ${g.rim.base}%\nTint        ${g.surface.tint} ${g.surface.tintAmount}%` : '',
+          importPriStyle: btn(ok, true), importSecStyle: btn(ok, false),
+          importApply: () => { if (!dec) return; this.applyDial(dec.dial); this.saveVariants(this.state.variants, null); this.setState({ modal: null, importText: '' }); },
+          importSave: () => {
+            if (!dec) return;
+            this.applyDial(dec.dial);
+            const g2 = dialToV(dec.dial), names = new Set(this.state.variants.map(x => x.name.toLowerCase()));
+            let name = dec.name || 'Imported glass', n = 2; while (names.has(name.toLowerCase())) name = `${dec.name} (${n++})`;
+            const id = 'v' + Date.now().toString(36);
+            this.saveVariants([...this.state.variants, { id, name, v: { frost: g2.frost, tint: g2.tint, rim: g2.rim, edge: g2.edge, refraction: g2.refraction }, updated: Date.now() }], id);
+            this.setState({ modal: null, importText: '' });
+          },
+        };
+      })(),
+      modalTitle: modal === 'save' ? 'Save variant' : modal === 'share' ? `Share “${(this.state.share && this.state.share.name) || 'glass'}”` : modal === 'import' ? 'Import glass' : 'Variants',
+      modalSub: modal === 'share' ? 'Glass settings only' : modal === 'import' ? 'Paste a code someone shared with you' : modal === 'save' ? 'Glass settings only' : (variants.length ? `${variants.length} saved · click Load to apply` : 'Nothing saved yet'),
+      closeModal: close,
+      onBackdrop: e => { if (e.target === e.currentTarget) close(); },
+      onModalKey: e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } },
+      saveName: sd,
+      onSaveName: e => this.setState({ saveName: e.target.value }),
+      onSaveKey: e => { if (e.key === 'Enter') doSave(); },
+      saveHint: !sd.trim() ? 'Give this variant a name.' : hit ? `"${hit.name}" already exists. Saving replaces it with the current settings.` : 'Saves a new variant with the current settings.',
+      saveSummary: (() => { const g = vToDial(v); return `Light       ${g.light.angle}°, ${g.light.intensity}%\nRefraction  ${g.refraction}, depth ${+(+g.depth).toFixed(2)}, dispersion ${g.dispersion}\nFrost       ${+(+g.frost).toFixed(2)}, texture ${g.surface.frostTexture}, splay ${g.splay}\nRim         width ${g.rim.width}, softness ${g.rim.softness}, base ${g.rim.base}%\nSurface     tint ${g.surface.tint} ${g.surface.tintAmount}%, saturation ${g.surface.saturation}%, sheen ${g.surface.sheen}%, glow ${g.surface.innerGlow}%`; })(),
+      saveLabel: !sd.trim() ? 'Save' : hit ? `Replace "${hit.name.length > 18 ? hit.name.slice(0, 18) + '…' : hit.name}"` : 'Save new variant',
+      saveDisabled: !sd.trim(),
+      saveBtnStyle: { height: 38, padding: '0 16px', borderRadius: 8, border: 0, background: sd.trim() ? '#f2f2f3' : 'rgba(255,255,255,0.1)', color: sd.trim() ? '#111113' : '#6c6c70', font: 'inherit', fontSize: 13, fontWeight: 600, cursor: sd.trim() ? 'pointer' : 'default' },
+      doSave,
+      noVariants: variants.length === 0,
+      variantRows: [...variants].sort((a, b) => (b.updated || 0) - (a.updated || 0)).map(x => {
+        const on = x.id === activeId, editing = renaming && renaming.id === x.id, confirming = confirmDel === x.id;
+        return {
+          name: x.name,
+          meta: `${on ? (dirty ? 'Active · unsaved changes · ' : 'Active · ') : ''}${summ(x)}${x.updated ? ' · ' + ago(x.updated) : ''}`,
+          editing: !!editing, viewing: !editing, confirming, idle: !confirming,
+          draft: editing ? renaming.draft : '',
+          onDraft: e => this.setState({ renaming: { id: x.id, draft: e.target.value } }),
+          onDraftKey: e => { if (e.key === 'Enter') this.renameVariant(x.id, this.state.renaming && this.state.renaming.draft); if (e.key === 'Escape') { e.stopPropagation(); this.setState({ renaming: null }); } },
+          commitRename: () => this.renameVariant(x.id, this.state.renaming && this.state.renaming.draft),
+          startRename: () => this.setState({ renaming: { id: x.id, draft: x.name }, confirmDel: null }),
+          askDelete: () => this.setState({ confirmDel: x.id, renaming: null }),
+          cancelDelete: () => this.setState({ confirmDel: null }),
+          remove: () => this.deleteVariant(x),
+          load: () => { this.loadVariant(x); this.setState({ modal: null }); },
+          share: () => this.openShare(x.name, x.v),
+          loadLabel: on ? (dirty ? 'Revert' : 'Loaded') : 'Load',
+          loadStyle: { height: 32, padding: '0 12px', borderRadius: 8, border: on && !dirty ? '1px solid rgba(255,255,255,0.14)' : 0, background: on && !dirty ? 'transparent' : '#f2f2f3', color: on && !dirty ? '#8e8e93' : '#111113', font: 'inherit', fontSize: 12, fontWeight: 600, cursor: 'pointer' },
+          rowStyle: { display: 'flex', alignItems: 'center', gap: 8, padding: '10px 10px', borderRadius: 10, background: on ? 'rgba(255,255,255,0.06)' : 'transparent' },
+          dotStyle: { width: 7, height: 7, borderRadius: 4, flex: 'none', background: on ? (dirty ? '#ffd27a' : '#6ee7b7') : 'rgba(255,255,255,0.2)' },
+        };
+      }),
+    };
+  }
+  build() {
+    const { size, frost, tint, rim, edge, shadow, refraction } = this.state.v;
+    const content = this.state.content;
+    const mode = refraction.mode;
+    const r = n => +(+n).toFixed(3);
+    const tintBg = rgba(tint.color, tint.opacity);
+    const background = ((frost.texture || 0) > 0 ? grainUrl(frost.texture) + ', ' : '') + (tint.sheen > 0 ? `linear-gradient(135deg, rgba(255, 255, 255, ${r(tint.sheen)}) 0%, rgba(255, 255, 255, 0) 60%), ${tintBg}` : tintBg);
+    const sat = frost.saturate ?? 1;
+    const frostStr = `blur(${r(frost.blur)}px)` + (Math.abs(sat - 1) > 0.001 ? ` saturate(${r(sat * 100)}%)` : '');
+    const filterId = mode === 'lens' ? 'glass-lens' : 'glass-frost';
+    const fkey = [refraction.strength, refraction.dispersion || 0, refraction.frequency, this.state.v.frost.texture || 0].map(x => String(+(+x).toFixed(3)).replace(/[^0-9]/g, '_')).join('-');
+    const liveId = `${filterId}-${this.state.mapVer}-${fkey}`;
+    const shadows = [
+      `0 ${r(shadow.y)}px ${r(shadow.blur)}px rgba(0, 0, 0, ${r(shadow.opacity)})`,
+      ...(edge.highlight > 0 ? [`inset 0 1px 0 rgba(255, 255, 255, ${r(edge.highlight)})`] : []),
+      `inset 0 0 ${r(edge.glowSize)}px rgba(255, 255, 255, ${r(edge.glow)})`,
+      ...((edge.ishOpacity || 0) > 0 ? [`inset 0 ${r(edge.ishY ?? 4)}px ${r(edge.ishBlur ?? 12)}px ${rgba(edge.ishColor || '#000000', edge.ishOpacity)}`] : []),
+    ];
+    const border = 'none';
+    const hair = 1 / (window.devicePixelRatio || 1);
+    const W = size.width, H = size.height, sw = Math.max(rim.width, hair), rimK = Math.min(1, rim.width / sw), a = rim.angle * Math.PI / 180;
+    // Size-independent SVGs: no viewBox, geometry in % and px, so they render exactly at any element size.
+    const sx = Math.sin(a), sy = -Math.cos(a), half = (Math.abs(sx) + Math.abs(sy)) / 2, s = (rim.spread ?? 0) / 2;
+    const stop = (o, op) => `<stop offset='${r(o)}' stop-color='white' stop-opacity='${r(op * rimK)}'/>`;
+    const fo = rim.falloff ?? 6, R = r(size.radius), d = sw + fo * 0.5, sd = fo * 0.5;
+    const mkRim = Rv => {
+    const full = `width='100%' height='100%' rx='${r(Rv)}'`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><defs>`
+      + `<linearGradient id='g' x1='${r(0.5 - sx * half)}' y1='${r(0.5 - sy * half)}' x2='${r(0.5 + sx * half)}' y2='${r(0.5 + sy * half)}'>${stop(0, rim.bright)}${stop((50 - s) / 100, rim.faint)}${stop((50 + s) / 100, rim.faint)}${stop(1, rim.bright)}</linearGradient>`
+      + ((rim.bevel || 0) > 0 ? `<linearGradient id='g2' x1='${r(0.5 - sx * half)}' y1='${r(0.5 - sy * half)}' x2='${r(0.5 + sx * half)}' y2='${r(0.5 + sy * half)}'>${stop(0, rim.bright)}${stop((50 - s) / 100, 0)}${stop((50 + s) / 100, 0)}${stop(1, rim.bright)}</linearGradient>`
+        + `<filter id='b2' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='${r(Math.max(0.5, (rim.bevelSize || 10) / 2))}'/></filter>`
+        + `<mask id='m2' maskUnits='userSpaceOnUse' x='0' y='0' width='100%' height='100%'><rect ${full} fill='none' stroke='white' stroke-width='${r(2 * (rim.bevelSize || 10))}' filter='url(%23b2)'/></mask>` : '')
+      + `<clipPath id='c'><rect ${full}/></clipPath>`
+      + (sd > 0 ? `<filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='${r(sd)}'/></filter>` : '')
+      + `<mask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='100%' height='100%'>`
+      + (sd > 0 ? `<rect ${full} fill='none' stroke='white' stroke-width='${r(2 * d)}' filter='url(%23b)'/>` : '')
+      + `<rect ${full} fill='none' stroke='white' stroke-width='${r(2 * sw)}'/></mask></defs>`
+      + ((rim.bevel || 0) > 0 ? `<rect width='100%' height='100%' fill='url(%23g2)' mask='url(%23m2)' clip-path='url(%23c)' opacity='${r(rim.bevel / 100)}'/>` : '')
+      + `<rect width='100%' height='100%' fill='url(%23g)' mask='url(%23m)' clip-path='url(%23c)'/></svg>`;
+    return `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+    };
+    const rimUrl = mkRim(R);
+    const maskFor = Rv => `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><rect width='100%' height='100%' rx='${r(Rv)}'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+    const rimShadows = [];
+    const rimGrad = '';
+    const maskUrl = maskFor(R);
+    const outer = shadows.filter(x => !x.startsWith('inset'));
+    const inner = shadows.filter(x => x.startsWith('inset'));
+    const refr = mode !== 'off' && (mode !== 'lens' || this.state.mapUrl);
+    return { mkRim, maskFor, fkey, maskUrl, outer, inner, size, frost, tint, rim, rimGrad, rimUrl, rimShadows, edge, shadow, refraction, content, mode, background, frostStr, filterId, liveId, shadows, border, refr };
+  }
+
+  cssLines(b) {
+    const L = [], C = '#8e8e93', W = '#e5e5ea';
+    const raw = (a, col = W) => L.push({ a, aColor: col, p: '', v: '' });
+    const prop = (p, v) => L.push({ a: '  ', aColor: W, p, v: `: ${v};` });
+    raw('/* Not included in this CSS:', C);
+    raw('   - Card content (text/HTML from the Content editor) — copy it separately', C);
+    raw('   - Text styling (font, size, color, alignment) — lives in the content HTML', C);
+    raw('   - Card drag position and the stage background (preview only)', C);
+    raw('   Mask and rim SVGs are size-independent: they fit any width/height (keep border-radius in sync with rx).', C);
+    if (b.mode !== 'off') raw(`   - SVG filter #${b.filterId} for refraction — paste it from the SVG filter tab (Chromium only); without it, the blur-only line is used`, C);
+    raw('*/', C);
+    raw('');
+    raw('.glass-card {');
+    raw('  /* Layout: position, width, height, border-radius, isolation and box-shadow — adjust width/height to your layout */', C);
+    prop('position', 'relative');
+    prop('width', `${b.size.width}px`);
+    prop('height', `${b.size.height}px`);
+    prop('border-radius', `${b.size.radius}px`);
+    prop('isolation', 'isolate');
+    if (b.outer.length) prop('box-shadow', b.outer.join(', '));
+    raw('}');
+    raw('');
+    raw('/* Glass layer — SVG mask gives anti-aliased corners (backdrop-filter + border-radius clips hard) */', C);
+    raw('.glass-card::after {');
+    prop('content', "''");
+    prop('position', 'absolute');
+    prop('inset', '0');
+    prop('z-index', '-1');
+    prop('background', b.background);
+    prop('-webkit-backdrop-filter', b.frostStr);
+    prop('backdrop-filter', b.frostStr);
+    if (b.mode !== 'off') { raw('  /* Overrides the line above where the SVG filter exists (Chromium) */', C); prop('backdrop-filter', `url(#${b.filterId}) ${b.frostStr}`); }
+    if (b.inner.length) prop('box-shadow', b.inner.join(', '));
+    prop('-webkit-mask', `${b.maskUrl} center / 100% 100% no-repeat`);
+    prop('mask', `${b.maskUrl} center / 100% 100% no-repeat`);
+    raw('}');
+    if (b.rim.width > 0) {
+      raw('');
+      raw('/* Directional rim: crisp outer edge that falls off inward; brightest at two opposite corners */', C);
+      raw('.glass-card::before {');
+      prop('content', "''");
+      prop('position', 'absolute');
+      prop('inset', '0');
+      prop('border-radius', 'inherit');
+      prop('background', `${b.rimUrl} center / 100% 100% no-repeat`);
+      prop('pointer-events', 'none');
+      raw('}');
+    }
+    return L;
+  }
+  svgLines(b) {
+    const out = ['<svg width="0" height="0" style="position:absolute" aria-hidden="true">', `  <filter id="${b.filterId}" color-interpolation-filters="sRGB">`];
+    const lens = b.mode === 'lens', m = lens ? 'map' : 'noise', st = b.refraction.strength, k = (b.refraction.dispersion || 0) / 100 * 0.8;
+    if (lens) out.push(`    <feImage href="glass-lens-map.png" x="0" y="0" width="${b.size.width}" height="${b.size.height}" preserveAspectRatio="none" result="map" />`);
+    else out.push(`    <feTurbulence type="fractalNoise" baseFrequency="${b.refraction.frequency}" numOctaves="2" seed="3" result="noise" />`);
+    const disp = (sc, res) => `    <feDisplacementMap in="SourceGraphic" in2="${m}" scale="${+sc.toFixed(2)}" xChannelSelector="R" yChannelSelector="G"${res ? ` result="${res}"` : ''} />`;
+    if (k > 0) {
+      out.push('    <!-- Dispersion: each color channel is displaced by a slightly different amount -->');
+      [['r', 1 + k, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'], ['g', 1, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'], ['b', 1 - k, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0']].forEach(([c, f, mat]) => {
+        out.push(disp(st * f, 'd' + c), `    <feColorMatrix in="d${c}" type="matrix" values="${mat}" result="c${c}" />`);
+      });
+      out.push('    <feBlend in="cr" in2="cg" mode="screen" result="rg" />', '    <feBlend in="rg" in2="cb" mode="screen" />');
+    } else out.push(disp(st));
+    const tex = b.frost.texture || 0;
+    if (tex > 0) {
+      out[out.length - 1] = out[out.length - 1].replace(' />', ' result="lo" />');
+      out.push('    <!-- Frost texture: uneven, etched surface -->', '    <feTurbulence type="fractalNoise" baseFrequency="0.15" numOctaves="2" seed="7" result="fn" />', `    <feDisplacementMap in="lo" in2="fn" scale="${+(tex * 0.3).toFixed(2)}" xChannelSelector="R" yChannelSelector="G" />`);
+    }
+    out.push('  </filter>', '</svg>');
+    return out.map(a => ({ a, aColor: '#e5e5ea', p: '', v: '' }));
+  }
+  filterKids(b, src, m) {
+    const h = React.createElement, rf = b.refraction, k = (rf.dispersion || 0) / 100 * 0.8;
+    const disp = (key, sc, res) => h('feDisplacementMap', { key, in: 'SourceGraphic', in2: m, scale: sc, xChannelSelector: 'R', yChannelSelector: 'G', result: res });
+    let kids;
+    if (k > 0) {
+      const ch = (c, f, mat) => [disp('d' + c, rf.strength * f, 'd' + c), h('feColorMatrix', { key: 'm' + c, in: 'd' + c, type: 'matrix', values: mat, result: 'c' + c })];
+      kids = [src,
+        ...ch('r', 1 + k, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'),
+        ...ch('g', 1, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'),
+        ...ch('b', 1 - k, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'),
+        h('feBlend', { key: 'x1', in: 'cr', in2: 'cg', mode: 'screen', result: 'rg' }),
+        h('feBlend', { key: 'x2', in: 'rg', in2: 'cb', mode: 'screen' })];
+    } else kids = [src, disp('d', rf.strength)];
+    const tex = b.frost.texture || 0;
+    if (tex > 0) {
+      kids[kids.length - 1] = React.cloneElement(kids[kids.length - 1], { result: 'lo' });
+      kids.push(h('feTurbulence', { key: 'ft', type: 'fractalNoise', baseFrequency: 0.15, numOctaves: 2, seed: 7, result: 'fn' }),
+        h('feDisplacementMap', { key: 'fd', in: 'lo', in2: 'fn', scale: +(tex * 0.3).toFixed(2), xChannelSelector: 'R', yChannelSelector: 'G' }));
+    }
+    return kids;
+  }
+  elFid(el, b) { return `gel-${el.id}-${this.state.elMapVer}-${b.fkey}`; }
+  filterSvg(b) {
+    const h = React.createElement, out = [], lens = b.mode === 'lens';
+    if (b.refr) {
+      const src = lens
+        ? h('feImage', { key: 'i', href: this.state.mapUrl, x: 0, y: 0, width: b.size.width, height: b.size.height, preserveAspectRatio: 'none', result: 'map' })
+        : h('feTurbulence', { key: 't', type: 'fractalNoise', baseFrequency: b.refraction.frequency, numOctaves: 2, seed: 3, result: 'noise' });
+      out.push(h('filter', { id: b.liveId, key: b.liveId, colorInterpolationFilters: 'sRGB' }, this.filterKids(b, src, lens ? 'map' : 'noise')));
+    }
+    if (lens) for (const el of this.state.els) {
+      const url = this.state.elMaps[el.id]; if (!url || !elGlass(el)) continue;
+      const id = this.elFid(el, b);
+      out.push(h('filter', { id, key: id, colorInterpolationFilters: 'sRGB' },
+        this.filterKids(b, h('feImage', { key: 'i', href: url, x: 0, y: 0, width: el.w, height: el.h, preserveAspectRatio: 'none', result: 'map' }), 'map')));
+    }
+    if (!out.length) return null;
+    return h('svg', { width: 0, height: 0, style: { position: 'absolute' }, 'aria-hidden': true }, out);
+  }
+  updateElMaps() {
+    const b = this._b; if (this.dead || !b || b.mode !== 'lens') return;
+    const bezel = b.refraction.bezel, maps = { ...this.state.elMaps }; let ch = false;
+    this._elKeys = this._elKeys || {};
+    for (const el of this.state.els) {
+      if (!elGlass(el)) continue;
+      const w = Math.max(1, Math.round(el.w)), hh = Math.max(1, Math.round(el.h)), R = elR(el), key = [w, hh, R, bezel].join('x');
+      if (this._elKeys[el.id] === key) continue;
+      this._elKeys[el.id] = key; maps[el.id] = lensMap(w, hh, R, bezel); ch = true;
+    }
+    if (ch) this.setState(s => ({ elMaps: maps, elMapVer: s.elMapVer + 1 }));
+  }
+  saveEls(els) {
+    this.setState({ els });
+    clearTimeout(this._elT);
+    this._elT = setTimeout(() => {
+      try { localStorage.setItem('glass-elements', JSON.stringify(this.state.els)); }
+      catch (e) { this.setState({ uploadError: 'Browser storage is full, so element changes won’t be kept after a reload.' }); }
+    }, 200);
+  }
+  updateEl(id, patch) { this.saveEls(this.state.els.map(x => x.id === id ? { ...x, ...patch } : x)); }
+  addEl(type) {
+    const el = makeEl(type), c = this.toWorld(), sz = this.state.v.size, pos = this.state.pos;
+    // Find a free spot near the middle of the view, clear of the glass card and other elements.
+    const boxes = [...this.state.els.map(x => [x.x, x.y, x.w, x.h]), [pos.x - sz.width / 2, pos.y - sz.height / 2, sz.width, sz.height]];
+    const hit = (x, y) => boxes.some(([bx, by, bw, bh]) => x < bx + bw + 16 && x + el.w + 16 > bx && y < by + bh + 16 && y + el.h + 16 > by);
+    let best = null;
+    for (let ring = 0; ring < 8 && !best; ring++) for (const [dx, dy] of [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+      const x = Math.round(c.x - el.w / 2 + dx * ring * 120), y = Math.round(c.y - el.h / 2 + dy * ring * 90);
+      if (!hit(x, y)) { best = [x, y]; break; }
+    }
+    [el.x, el.y] = best || [Math.round(c.x - el.w / 2), Math.round(c.y - el.h / 2)];
+    this.saveEls([...this.state.els, el]);
+    this.setState({ selEl: el.id, selItem: null, addOpen: false });
+  }
+  pickColor(cb) {
+    const fail = msg => { this.setState({ pickErr: msg }); clearTimeout(this._pt); this._pt = setTimeout(() => this.setState({ pickErr: '' }), 3500); };
+    if (typeof window.EyeDropper !== 'function') return fail('Picking a colour from the screen needs Chrome, Edge or Arc.');
+    let ed; try { ed = new window.EyeDropper(); } catch (e) { return fail('The browser blocked the screen colour picker here.'); }
+    ed.open().then(r => {
+      let c = (r && r.sRGBHex) || '';
+      const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(c);
+      if (m) c = '#' + [m[1], m[2], m[3]].map(n => (+n).toString(16).padStart(2, '0')).join('');
+      if (/^#[0-9a-f]{6}$/i.test(c)) cb(c.toLowerCase());
+    }, e => { if (!e || e.name !== 'AbortError') fail('The browser blocked the screen colour picker here.'); });
+  }
+  pickTint() {
+    this.pickColor(hex => {
+      if (!this.kit) return;
+      const d = vToDial(this.state.v);
+      try { this.kit.setValues({ ...d, surface: { ...d.surface, tint: hex } }); } catch (e) {}
+    });
+  }
+  layerOrder() {
+    const ids = [...this.state.items.map(x => x.id), ...this.state.els.map(x => x.id)], set = new Set(ids);
+    const o = (this.state.order || []).filter(x => set.has(x));
+    // New images go above other images but under elements (they're usually backdrops); new elements go on top.
+    for (const id of ids) if (!o.includes(id)) { if (id.startsWith('i')) { let li = -1; o.forEach((x, k) => { if (x.startsWith('i')) li = k; }); o.splice(li + 1, 0, id); } else o.push(id); }
+    return o;
+  }
+  zOf(id) { const i = this.layerOrder().indexOf(id); return 100 + (i < 0 ? 0 : i); }
+  moveLayer(id, how) {
+    const o = this.layerOrder(), i = o.indexOf(id); if (i < 0) return;
+    o.splice(i, 1);
+    const j = how === 'front' ? o.length : how === 'back' ? 0 : how === 'forward' ? Math.min(o.length, i + 1) : Math.max(0, i - 1);
+    o.splice(j, 0, id);
+    this.setState({ order: o, ctx: null });
+    try { localStorage.setItem('glass-layer-order', JSON.stringify(o)); } catch (e) {}
+  }
+  openCtx(e, id, kind) {
+    e.preventDefault(); e.stopPropagation();
+    const st = this.stageRef.current; if (!st) return;
+    const r = st.getBoundingClientRect();
+    this.setState({ ctx: { id, kind, x: e.clientX - r.left, y: e.clientY - r.top }, selEl: kind === 'el' ? id : null, selItem: kind === 'img' ? id : null, addOpen: false });
+  }
+  ctxVals() {
+    const c = this.state.ctx;
+    const base = { ctxOpen: !!c, ctxPrevent: e => e.preventDefault(), onStageCtx: e => { e.preventDefault(); if (this.state.ctx) this.setState({ ctx: null }); },
+      onCardCtx: e => this.openCtx(e, 'card', 'card'), ctxKey: e => { if (e.key === 'Escape') this.setState({ ctx: null }); } };
+    if (!c) return { ...base, ctxItems: [], ctxStyle: {}, ctxTitle: '', ctxLayer: '' };
+    const o = this.layerOrder(), i = o.indexOf(c.id), top = i === o.length - 1, bottom = i === 0;
+    const st = this.stageRef.current, W = st ? st.clientWidth : 800, H = st ? st.clientHeight : 600, MW = 220, MH = c.kind === 'card' ? 190 : 270;
+    const item = (label, hint, run, disabled, sep) => ({ label, hint, sep: !!sep, disabled: !!disabled, run: () => { if (!disabled) run(); },
+      style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%', height: 34, padding: '0 10px', border: 0, borderRadius: 8, background: 'transparent', color: disabled ? '#5c5c61' : (label === 'Delete' ? '#ff9f8a' : '#f2f2f3'), font: 'inherit', fontSize: 13, textAlign: 'left', cursor: disabled ? 'default' : 'pointer' } });
+    const items = [
+      item('Bring to front', '', () => this.moveLayer(c.id, 'front'), top),
+      item('Bring forward', '', () => this.moveLayer(c.id, 'forward'), top),
+      item('Send backward', '', () => this.moveLayer(c.id, 'backward'), bottom),
+      item('Send to back', '', () => this.moveLayer(c.id, 'back'), bottom),
+    ];
+    if (c.kind === 'el') {
+      const el = this.state.els.find(x => x.id === c.id);
+      if (el) items.push(
+        item('Duplicate', '', () => { const d = { ...el, id: makeEl(el.type).id, x: el.x + 24, y: el.y + 24 }; this.saveEls([...this.state.els, d]); this.setState({ selEl: d.id, ctx: null }); }, false, true),
+        item('Delete', '', () => { this.saveEls(this.state.els.filter(x => x.id !== el.id)); this.setState({ selEl: null, ctx: null }); }));
+    } else if (c.kind === 'img') {
+      const it = this.state.items.find(x => x.id === c.id);
+      if (it) items.push(
+        item('Duplicate', '', () => { const d = { ...it, id: 'i' + Date.now().toString(36), x: it.x + 24, y: it.y + 24 }; this.saveItems([...this.state.items, d]); this.setState({ selItem: d.id, ctx: null }); }, false, true),
+        item('Delete', '', () => { this.saveItems(this.state.items.filter(x => x.id !== it.id)); this.setState({ selItem: null, ctx: null }); }));
+    }
+    const el = c.kind === 'el' && this.state.els.find(x => x.id === c.id);
+    return { ...base, ctxItems: items,
+      ctxTitle: c.kind === 'card' ? 'Glass card' : c.kind === 'img' ? 'Image' : (el ? EL_NAMES[el.type] : 'Element'),
+      ctxLayer: `Layer ${i + 1} of ${o.length}`,
+      ctxStyle: { position: 'absolute', zIndex: 40, left: Math.max(8, Math.min(W - MW - 8, c.x)), top: Math.max(8, Math.min(H - MH - 8, c.y)), width: MW, padding: 4,
+        background: 'rgba(24,24,27,0.96)', WebkitBackdropFilter: 'blur(20px)', backdropFilter: 'blur(20px)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, boxShadow: '0 18px 50px rgba(0,0,0,0.5)', color: '#f2f2f3' } };
+  }
+  elDrag(e, el, resize) {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const sx = e.clientX, sy = e.clientY, z = this.state.zoom, o = { ...el };
+    this.setState({ selEl: el.id, selItem: null, addOpen: false, ctx: null });
+    let moved = false;
+    const move = ev => {
+      const dx = (ev.clientX - sx) / z, dy = (ev.clientY - sy) / z;
+      if (!moved && Math.hypot(dx, dy) * z < 3) return;
+      moved = true;
+      let p;
+      if (!resize) p = { x: Math.round(o.x + dx), y: Math.round(o.y + dy) };
+      else if (o.type === 'icon') { const sz = Math.max(24, Math.round(Math.max(o.w + dx, o.h + dy))); p = { w: sz, h: sz, r: Math.round(o.r * sz / o.w) }; }
+      else p = { w: Math.max(24, Math.round(o.w + dx)), h: Math.max(20, Math.round(o.h + dy)) };
+      this.setState(s => ({ els: s.els.map(x => x.id === o.id ? { ...x, ...p } : x) }));
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); if (moved) this.saveEls(this.state.els); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  }
+  popStyle(open, DW) {
+    const t = this.tbXY(), W = Math.min(DW, t.W - 16);
+    const left = Math.max(8, Math.min(t.W - W - 8, t.x));
+    const above = t.y + t.th / 2 > t.H / 2;
+    return {
+      position: 'absolute', left, width: W, zIndex: 30,
+      ...(above ? { bottom: t.H - t.y + 8, maxHeight: Math.max(200, t.y - 16) } : { top: t.y + t.th + 8, maxHeight: Math.max(200, t.H - t.y - t.th - 16) }),
+      display: 'flex', flexDirection: 'column', overflowY: 'auto', padding: open ? 4 : 4, background: 'rgba(20,20,22,0.92)',
+      WebkitBackdropFilter: 'blur(24px) saturate(140%)', backdropFilter: 'blur(24px) saturate(140%)',
+      border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, boxShadow: '0 20px 60px rgba(0,0,0,0.45)',
+      transformOrigin: above ? 'bottom left' : 'top left',
+      opacity: open ? 1 : 0, transform: open ? 'scale(1)' : 'scale(0.96)', visibility: open ? 'visible' : 'hidden', pointerEvents: open ? 'auto' : 'none',
+      transition: open ? 'opacity 160ms ease-out, transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.15), visibility 0s' : 'opacity 120ms ease-in, transform 140ms ease-in, visibility 0s linear 140ms',
+    };
+  }
+  elVals(b) {
+    const lens = b.mode === 'lens', z = this.state.zoom, k = 1 / z;
+    const els = this.state.els.map((el, i) => {
+      const glass = elGlass(el), R = elR(el);
+      const fid = glass && lens && this.state.elMaps[el.id] ? this.elFid(el, b) : null;
+      const mask = `${b.maskFor(R)} center / 100% 100% no-repeat`;
+      const outline = el.type === 'button' && el.style === 'outline';
+      return {
+        isIcon: el.type === 'icon', isPanel: el.type === 'panel', isButton: el.type === 'button',
+        iconPath: EL_ICONS[el.icon] || EL_ICONS.share, iconSize: el.iconSize || 36,
+        title: el.title || '', body: el.body || '', label: el.label || '',
+        onDown: e => this.elDrag(e, el, false),
+        onCtx: e => this.openCtx(e, el.id, 'el'),
+        box: {
+          position: 'absolute', left: el.x, top: el.y, width: el.w, height: el.h, boxSizing: 'border-box', borderRadius: R, isolation: 'isolate', zIndex: this.zOf(el.id),
+          display: 'flex', alignItems: el.type === 'panel' ? 'stretch' : 'center', justifyContent: 'center', color: el.color || '#ffffff',
+          cursor: 'move', touchAction: 'none', userSelect: 'none',
+          background: glass || outline ? 'transparent' : (el.fill || '#ffffff'),
+          border: outline ? `1.5px solid ${el.fill || '#ffffff'}` : 'none',
+          boxShadow: glass ? (b.outer.join(', ') || 'none') : 'none',
+        },
+        layer: glass ? { position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', borderRadius: R, background: b.background,
+          WebkitBackdropFilter: b.frostStr, backdropFilter: (fid ? `url(#${fid}) ` : '') + b.frostStr, boxShadow: b.inner.join(', ') || 'none',
+          WebkitMask: mask, mask } : { display: 'none' },
+        rim: glass && b.rim.width > 0 ? { position: 'absolute', inset: 0, borderRadius: R, pointerEvents: 'none', background: `${b.mkRim(R)} center / 100% 100% no-repeat` } : { display: 'none' },
+        panelStyle: { position: 'relative', width: '100%', height: '100%', boxSizing: 'border-box', padding: el.padding ?? 24, display: 'flex', flexDirection: 'column', gap: 8, textAlign: el.align === 'center' ? 'center' : 'left', overflow: 'hidden' },
+        labelStyle: { position: 'relative', fontSize: el.fontSize || 16, fontWeight: 600, letterSpacing: '0.01em', whiteSpace: 'nowrap', color: outline ? (el.fill || '#ffffff') : (el.color || '#111113') },
+      };
+    });
+    const sel = this.state.els.find(x => x.id === this.state.selEl);
+    const out = { els, hasEls: this.state.els.length > 0, hasElSel: !!sel,
+      elCount: `${this.state.els.length} element${this.state.els.length === 1 ? '' : 's'} on canvas`,
+      clearEls: () => { this.saveEls([]); this.setState({ selEl: null }); },
+      elSel: {}, insp: { fields: [] } };
+    if (!sel) return out;
+    const upd = patch => this.updateEl(sel.id, patch);
+    const remove = () => { this.saveEls(this.state.els.filter(x => x.id !== sel.id)); this.setState({ selEl: null }); };
+    out.elSel = {
+      onCtx: e => this.openCtx(e, sel.id, 'el'),
+      onDown: e => this.elDrag(e, sel, false), onResize: e => this.elDrag(e, sel, true), remove,
+      style: { position: 'absolute', left: sel.x, top: sel.y, width: sel.w, height: sel.h, zIndex: 1100, pointerEvents: 'none', borderRadius: elR(sel), boxShadow: `0 0 0 ${2 * k}px #4f9dff` },
+      delStyle: { position: 'absolute', top: 0, right: 0, width: 28, height: 28, display: 'grid', placeItems: 'center', padding: 0, border: 0, borderRadius: 14, background: '#4f9dff', color: '#ffffff', cursor: 'pointer', pointerEvents: 'auto', transform: `translate(50%, -50%) scale(${k})` },
+      handleStyle: { position: 'absolute', right: 0, bottom: 0, width: 16, height: 16, borderRadius: 4, background: '#ffffff', boxShadow: '0 0 0 2px #4f9dff', cursor: 'nwse-resize', touchAction: 'none', pointerEvents: 'auto', transform: `translate(50%, 50%) scale(${k})` },
+    };
+    const segBtn = on => ({ flex: 1, height: 28, border: 0, borderRadius: 6, background: on ? 'rgba(255,255,255,0.14)' : 'transparent', color: on ? '#ffffff' : '#a1a1a8', font: 'inherit', fontSize: 12, fontWeight: 500, cursor: 'pointer' });
+    const F = {
+      text: (label, key) => ({ label, isText: true, value: sel[key] ?? '', onInput: e => upd({ [key]: e.target.value }) }),
+      area: (label, key) => ({ label, isArea: true, value: sel[key] ?? '', onInput: e => upd({ [key]: e.target.value }) }),
+      range: (label, key, min, max, step, map) => ({ label, isRange: true, value: sel[key], min, max, step: step || 1,
+        onInput: e => { const n = Number(e.target.value); if (!isFinite(n)) return; const v = Math.max(min, Math.min(max, n)); upd(map ? map(v) : { [key]: v }); } }),
+      color: (label, key) => ({ label, isColor: true, value: sel[key] || '#ffffff', onInput: e => upd({ [key]: e.target.value }), pick: () => this.pickColor(hex => this.updateEl(sel.id, { [key]: hex })),
+        swatch: { position: 'relative', width: 32, height: 32, flex: 'none', borderRadius: 8, background: sel[key] || '#ffffff', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.2)' } }),
+      seg: (label, key, opts) => ({ label, isSeg: true, options: opts.map(([v, l]) => ({ label: l, on: sel[key] === v, pick: () => upd({ [key]: v }), style: segBtn(sel[key] === v) })) }),
+    };
+    const fields = [];
+    if (sel.type === 'icon') {
+      fields.push(F.seg('Surface', 'surface', [['glass', 'Glass'], ['solid', 'Solid']]));
+      fields.push({ label: 'Icon', isIcons: true, options: Object.keys(EL_ICONS).map(name => ({ label: name, path: EL_ICONS[name], on: sel.icon === name, pick: () => upd({ icon: name }),
+        style: { height: 40, display: 'grid', placeItems: 'center', border: 0, borderRadius: 8, background: sel.icon === name ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.04)', color: sel.icon === name ? '#ffffff' : '#c7c7cc', cursor: 'pointer', boxShadow: sel.icon === name ? 'inset 0 0 0 1px rgba(255,255,255,0.35)' : 'none' } })) });
+      fields.push(F.range('Size', 'w', 32, 240, 1, v => ({ w: v, h: v, r: Math.round((sel.r || 0) * v / sel.w) })));
+      fields.push(F.seg('Shape', 'shape', [['circle', 'Circle'], ['rounded', 'Rounded']]));
+      if (sel.shape === 'rounded') fields.push(F.range('Corner radius', 'r', 0, 120));
+      fields.push(F.range('Icon size', 'iconSize', 12, 120));
+      fields.push(F.color('Icon color', 'color'));
+      if (sel.surface === 'solid') fields.push(F.color('Fill', 'fill'));
+    } else if (sel.type === 'panel') {
+      fields.push(F.text('Title', 'title'), F.area('Body', 'body'));
+      fields.push(F.seg('Surface', 'surface', [['glass', 'Glass'], ['solid', 'Solid']]));
+      fields.push(F.range('Width', 'w', 80, 900), F.range('Height', 'h', 60, 700), F.range('Corner radius', 'r', 0, 200), F.range('Padding', 'padding', 0, 80));
+      fields.push(F.seg('Align', 'align', [['left', 'Left'], ['center', 'Center']]));
+      fields.push(F.color('Text color', 'color'));
+      if (sel.surface === 'solid') fields.push(F.color('Fill', 'fill'));
+    } else {
+      fields.push(F.text('Label', 'label'));
+      fields.push({ label: 'Style', isSeg: true, options: [['solid', 'Solid'], ['outline', 'Outline'], ['glass', 'Glass']].map(([v, l]) => ({ label: l, on: sel.style === v, style: segBtn(sel.style === v),
+        pick: () => upd(v === 'glass' ? { style: v, color: '#ffffff' } : v === 'solid' ? { style: v, color: sel.style === 'glass' ? '#111113' : sel.color } : { style: v }) })) });
+      fields.push(F.range('Width', 'w', 60, 480), F.range('Height', 'h', 28, 120), F.range('Corner radius', 'r', 0, 60), F.range('Font size', 'fontSize', 11, 40));
+      if (sel.style !== 'glass') fields.push(F.color(sel.style === 'outline' ? 'Outline & text' : 'Fill', 'fill'));
+      if (sel.style !== 'outline') fields.push(F.color('Text color', 'color'));
+    }
+    out.insp = {
+      title: EL_NAMES[sel.type], sub: elGlass(sel) ? 'Uses the global glass settings' : 'Saved in this browser',
+      fields,
+      close: () => this.setState({ selEl: null }),
+      remove,
+      duplicate: () => { const c = { ...sel, id: makeEl(sel.type).id, x: sel.x + 24, y: sel.y + 24 }; this.saveEls([...this.state.els, c]); this.setState({ selEl: c.id }); },
+      front: () => this.moveLayer(sel.id, 'front'),
+      back: () => this.moveLayer(sel.id, 'back'),
+    };
+    return out;
+  }
+
+  renderVals() {
+    const b = this.build();
+    this._b = b;
+    const { bg, uploads, pos, dragging, tab } = this.state;
+    const tab2 = tab === 'svg' && b.mode === 'off' ? 'css' : tab;
+    const lines = tab2 === 'svg' ? this.svgLines(b) : this.cssLines(b);
+    const ring = on => on ? '0 0 0 2px #111113, 0 0 0 4px #4f9dff' : 'inset 0 0 0 1px rgba(255,255,255,0.12)';
+    const thumbBase = { position: 'relative', width: '100%', aspectRatio: '1 / 1', borderRadius: 10, border: 'none', padding: 0, cursor: 'pointer', overflow: 'hidden', backgroundColor: bg.color };
+    const selPreset = PRESETS.find(p => p.id === bg.sel);
+    const selUpload = uploads.find(u => 'up:' + u.id === bg.sel);
+    let layer = 'none';
+    if (selPreset) layer = selPreset.css;
+    else if (selUpload) layer = `url("${selUpload.src}") center/cover no-repeat`;
+    const segStyle = on => ({ flex: 1, height: 26, border: 0, borderRadius: 6, background: on ? 'rgba(255,255,255,0.12)' : 'transparent', color: on ? '#f2f2f3' : '#8e8e93', font: 'inherit', fontSize: 12, fontWeight: 500, cursor: 'pointer' });
+    const tabStyle = on => ({ height: 26, padding: '0 10px', borderRadius: 7, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 500, background: on ? 'rgba(255,255,255,0.1)' : 'transparent', color: on ? '#f2f2f3' : '#8e8e93' });
+    const zbtn = on => ({ width: 36, height: 36, display: 'grid', placeItems: 'center', border: 0, borderRadius: 8, background: 'transparent', color: on ? '#f2f2f3' : '#5c5c61', font: 'inherit', fontSize: 18, lineHeight: 1, cursor: on ? 'pointer' : 'default' });
+    const cardStyle = {
+      position: 'absolute', left: '50%', top: '50%', width: b.size.width, height: b.size.height, boxSizing: 'border-box',
+      marginLeft: -Math.round(b.size.width / 2), marginTop: -Math.round(b.size.height / 2), transform: `translate(${Math.round(pos.x)}px, ${Math.round(pos.y)}px)`,
+      padding: b.size.padding, borderRadius: b.size.radius, isolation: 'isolate',
+      boxShadow: b.outer.join(', ') || 'none',
+      display: 'flex', flexDirection: 'column', justifyContent: ({ top: 'flex-start', middle: 'center', bottom: 'flex-end' })[this.state.content.valign] || 'flex-end',
+      cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none', userSelect: 'none', zIndex: this.zOf('card'),
+    };
+    return {
+      sizeRows: SIZE_FIELDS.map(([k, label, min, max, step]) => ({ label, min, max, step, value: this.state.v.size[k],
+        onInput: e => { const n = Number(e.target.value); if (!isFinite(n)) return; this.setSize({ ...this.state.v.size, [k]: Math.max(min, Math.min(max, n)) }); } })),
+      resetSize: () => this.setSize({ ...DEFAULTS.size }),
+      shadowRows: SHADOW_FIELDS.map(([k, label, min, max, step]) => ({ label, min, max, step, value: this.state.v.shadow[k],
+        onInput: e => { const n = Number(e.target.value); if (!isFinite(n)) return; this.setShadow({ ...this.state.v.shadow, [k]: Math.max(min, Math.min(max, n)) }); } })),
+      resetShadow: () => this.setShadow({ ...DEFAULTS.shadow }),
+      tbRef: this.tbRef,
+      onTbDrag: this.onTbDrag,
+      tbStyle: (() => { const t = this.tbXY(); return { position: 'absolute', left: t.x, top: t.y, zIndex: 15, display: 'flex', alignItems: 'center', gap: 2, padding: 4, borderRadius: 12, background: 'rgba(20,20,22,0.82)', WebkitBackdropFilter: 'blur(16px)', backdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.1)', boxShadow: this.state.tbDragging ? '0 16px 40px rgba(0,0,0,0.45)' : 'none' }; })(),
+      glassOpen: !!this.state.glassOpen,
+      toggleGlass: () => this.setState(s => ({ glassOpen: !s.glassOpen, addOpen: false })),
+      ...this.elVals(b),
+      ...this.ctxVals(),
+      pickErr: this.state.pickErr || '',
+      pickBg: () => this.pickColor(hex => this.saveBg({ ...this.state.bg, color: hex })),
+      pickTint: () => this.pickTint(),
+      tintHex: this.state.v.tint.color,
+      tintSwatch: { width: 22, height: 22, flex: 'none', borderRadius: 6, background: this.state.v.tint.color, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.25)' },
+      canvasCount: `${this.state.els.length} el · ${this.state.items.length} img`,
+      canvasEmpty: this.state.els.length === 0 && this.state.items.length === 0,
+      addOpen: !!this.state.addOpen,
+      toggleAdd: () => this.setState(s => ({ addOpen: !s.addOpen, glassOpen: false })),
+      addBtnStyle: { width: 36, height: 36, display: 'grid', placeItems: 'center', border: 0, borderRadius: 8, background: this.state.addOpen ? 'rgba(255,255,255,0.16)' : 'transparent', color: '#f2f2f3', cursor: 'pointer' },
+      addMenuStyle: this.popStyle(!!this.state.addOpen, 260),
+      addItems: [
+        ['icon', 'Icon button', 'Round glass button with an icon', { width: 26, height: 26, borderRadius: 13, background: 'rgba(255,255,255,0.12)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.7)' }],
+        ['panel', 'Glass panel', 'Card with a title and text', { width: 32, height: 22, borderRadius: 6, background: 'rgba(255,255,255,0.12)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.7)' }],
+        ['button', 'Button', 'Solid, outline or glass button', { width: 32, height: 14, borderRadius: 7, background: '#f2f2f3' }],
+      ].map(([type, label, desc, previewStyle]) => ({ label, desc, previewStyle, add: () => this.addEl(type) })),
+      closeGlass: () => this.setState({ glassOpen: false }),
+      glassBtnStyle: { width: 36, height: 36, display: 'grid', placeItems: 'center', border: 0, borderRadius: 8, background: this.state.glassOpen ? 'rgba(255,255,255,0.16)' : 'transparent', color: '#f2f2f3', cursor: 'pointer' },
+      glassDlgStyle: (() => {
+        const t = this.tbXY(), open = !!this.state.glassOpen, DW = Math.min(320, t.W - 16);
+        const left = Math.max(8, Math.min(t.W - DW - 8, t.x));
+        const above = t.y + t.th / 2 > t.H / 2;
+        return {
+          position: 'absolute', left, width: DW, zIndex: 30,
+          ...(above ? { bottom: t.H - t.y + 8, maxHeight: Math.max(200, t.y - 16) } : { top: t.y + t.th + 8, maxHeight: Math.max(200, t.H - t.y - t.th - 16) }),
+          display: 'flex', flexDirection: 'column', background: 'rgba(20,20,22,0.9)',
+          WebkitBackdropFilter: 'blur(24px) saturate(140%)', backdropFilter: 'blur(24px) saturate(140%)',
+          border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14, boxShadow: '0 20px 60px rgba(0,0,0,0.45)',
+          transformOrigin: above ? 'bottom left' : 'top left',
+          opacity: open ? 1 : 0, transform: open ? 'scale(1)' : 'scale(0.96)', visibility: open ? 'visible' : 'hidden', pointerEvents: open ? 'auto' : 'none',
+          transition: open ? 'opacity 180ms ease-out, transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15), visibility 0s' : 'opacity 140ms ease-in, transform 160ms ease-in, visibility 0s linear 160ms',
+        };
+      })(),
+      zoomWrapStyle: { position: 'absolute', left: 0, top: 0, width: 0, height: 0, transform: `translate(${Math.round((this.stageRef.current ? this.stageRef.current.clientWidth : 0) / 2 + this.state.pan.x)}px, ${Math.round((this.stageRef.current ? this.stageRef.current.clientHeight : 0) / 2 + this.state.pan.y)}px) scale(${this.state.zoom})`, transformOrigin: '0 0' },
+      zoomLabel: `${Math.round(this.state.zoom * 100)}%`,
+      zoomIn: () => this.setState(s => { const z2 = ZOOMS.find(l => l > s.zoom + 0.001) || 8, k = z2 / s.zoom; return { zoom: z2, pan: { x: s.pan.x * k, y: s.pan.y * k } }; }),
+      zoomOut: () => this.setState(s => { const z2 = [...ZOOMS].reverse().find(l => l < s.zoom - 0.001) || 0.25, k = z2 / s.zoom; return { zoom: z2, pan: { x: s.pan.x * k, y: s.pan.y * k } }; }),
+      zoomReset: () => this.setState({ zoom: 1, pan: { x: 0, y: 0 } }),
+      onPanStart: this.onPanStart,
+      stageCursor: this.state.panning ? 'grabbing' : 'grab',
+      items: this.state.items.map(it => ({ src: it.src || this.state.srcs[it.key || it.id] || '',
+        onDown: e => this.itemDrag(e, it, false),
+        style: { position: 'absolute', left: it.x, top: it.y, width: it.w, height: it.h, cursor: 'move', touchAction: 'none', zIndex: this.zOf(it.id) }, onCtx: e => this.openCtx(e, it.id, 'img') })),
+      hasSel: !!this.state.items.find(x => x.id === this.state.selItem),
+      sel: (() => {
+        const it = this.state.items.find(x => x.id === this.state.selItem); if (!it) return {};
+        const k = 1 / this.state.zoom;
+        return {
+          onCtx: e => this.openCtx(e, it.id, 'img'),
+          onDown: e => this.itemDrag(e, it, false),
+          onResize: e => this.itemDrag(e, it, true),
+          remove: () => { this.saveItems(this.state.items.filter(x => x.id !== it.id)); this.setState({ selItem: null }); },
+          style: { position: 'absolute', left: it.x, top: it.y, width: it.w, height: it.h, zIndex: 1100, pointerEvents: 'none', boxShadow: `0 0 0 ${2 * k}px #4f9dff` },
+          delStyle: { position: 'absolute', top: 0, right: 0, width: 28, height: 28, display: 'grid', placeItems: 'center', padding: 0, border: 0, borderRadius: 14, background: '#4f9dff', color: '#ffffff', cursor: 'pointer', pointerEvents: 'auto', transform: `translate(50%, -50%) scale(${k})` },
+          handleStyle: { position: 'absolute', right: 0, bottom: 0, width: 16, height: 16, borderRadius: 4, background: '#ffffff', boxShadow: '0 0 0 2px #4f9dff', cursor: 'nwse-resize', touchAction: 'none', pointerEvents: 'auto', transform: `translate(50%, 50%) scale(${k})` },
+        };
+      })(),
+      hasItems: this.state.items.length > 0,
+      itemCount: `${this.state.items.length} image${this.state.items.length === 1 ? '' : 's'} on canvas`,
+      clearItems: () => { this.saveItems([]); this.setState({ selItem: null }); },
+      zoomOutStyle: zbtn(this.state.zoom > 0.25),
+      zoomInStyle: zbtn(this.state.zoom < 8),
+      zoomLabelStyle: { ...zbtn(true), minWidth: 56, fontSize: 12, fontFamily: "ui-monospace,'SF Mono',Menlo,monospace" },
+      dialRef: this.dialRef, fileRef: this.fileRef, stageRef: this.stageRef,
+      dialError: this.state.dialError,
+      sizeLabel: `${Math.round(b.size.width)} × ${Math.round(b.size.height)}`,
+      bgColor: bg.color,
+      bgLayerStyle: { position: 'absolute', inset: 0, background: layer, backgroundPosition: `calc(50% + ${Math.round(this.state.pan.x)}px) calc(50% + ${Math.round(this.state.pan.y)}px)` },
+      swatches: SWATCHES.map(c => ({ c, onClick: () => this.saveBg({ ...bg, color: c }),
+        style: { width: 28, height: 28, borderRadius: '50%', border: 'none', padding: 0, cursor: 'pointer', background: c, boxShadow: ring(bg.color.toLowerCase() === c) } })),
+      onColorInput: e => this.saveBg({ ...bg, color: e.target.value }),
+      presets: PRESETS.map(p => ({ label: p.label, onClick: () => this.saveBg({ ...bg, sel: p.id }),
+        style: { ...thumbBase, background: p.css, backgroundColor: bg.color, boxShadow: ring(bg.sel === p.id) } })),
+      uploads: uploads.map(u => ({ onClick: () => this.saveBg({ ...bg, sel: 'up:' + u.id }),
+        onDelete: () => { this.saveUploads(uploads.filter(x => x.id !== u.id)); if (bg.sel === 'up:' + u.id) this.saveBg({ ...bg, sel: 'none' }); },
+        style: { ...thumbBase, background: `url("${u.src}") center/cover`, boxShadow: ring(bg.sel === 'up:' + u.id) } })),
+      hasUploads: uploads.length > 0,
+      dropping: !!this.state.dropping,
+      onStageDragOver: e => { if (![...(e.dataTransfer && e.dataTransfer.types || [])].includes('Files')) return; e.preventDefault(); if (!this.state.dropping) this.setState({ dropping: true }); },
+      onStageDragLeave: e => { if (e.currentTarget.contains(e.relatedTarget)) return; this.setState({ dropping: false }); },
+      onStageDrop: e => { e.preventDefault(); this.setState({ dropping: false }); const f = this.imageFromTransfer(e.dataTransfer); if (f) this.placeImage(f, e.clientX, e.clientY); else this.setState({ uploadError: 'Drop an image file.' }); },
+      pickFile: () => this.fileRef.current && this.fileRef.current.click(),
+      onFile: this.onFile,
+      uploadError: this.state.uploadError,
+      filterSvg: this.filterSvg(b),
+      cardStyle,
+      ...this.variantUi(),
+      mainStyle: { display: 'grid', gridTemplateRows: 'minmax(0,1fr)', gridTemplateColumns: `minmax(0,1fr) ${this.state.outOpen ? 460 : 0}px`, transition: 'grid-template-columns 280ms cubic-bezier(0.2, 0.8, 0.2, 1)', minWidth: 0, minHeight: 0 },
+      outputStyle: { minWidth: 0, minHeight: 0, overflow: 'hidden', background: '#0e0e10', borderLeft: this.state.outOpen ? '1px solid rgba(255,255,255,0.08)' : '0', visibility: this.state.outOpen ? 'visible' : 'hidden', transition: this.state.outOpen ? 'visibility 0s' : 'visibility 0s linear 280ms' },
+      outputOpen: !!this.state.outOpen,
+      outputHidden: !this.state.outOpen,
+      toggleOutput: () => this.setState(s => { const outOpen = !s.outOpen; try { localStorage.setItem('glass-output-open', outOpen ? '1' : ''); } catch (e) {} return { outOpen }; }) || setTimeout(() => { if (!this.dead) this.forceUpdate(); }, 300),
+      outputBtnStyle: { width: 36, height: 36, display: 'grid', placeItems: 'center', border: 0, borderRadius: 8, background: this.state.outOpen ? 'rgba(255,255,255,0.16)' : 'transparent', color: '#f2f2f3', cursor: 'pointer' },
+      glassStyle: {
+        position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', background: b.background,
+        WebkitBackdropFilter: b.frostStr, backdropFilter: (b.refr ? `url(#${b.liveId}) ` : '') + b.frostStr,
+        boxShadow: b.inner.join(', ') || 'none',
+        WebkitMask: `${b.maskUrl} center / 100% 100% no-repeat`, mask: `${b.maskUrl} center / 100% 100% no-repeat`,
+      },
+      showRim: b.rim.width > 0,
+      rimStyle: {
+        position: 'absolute', inset: 0, borderRadius: 'inherit', pointerEvents: 'none',
+        background: `${b.rimUrl} center / 100% 100% no-repeat`,
+      },
+      onDragStart: this.onDragStart,
+      recenter: e => { if (e.target === e.currentTarget || e.currentTarget !== this.stageRef.current) this.setState({ pos: { x: 0, y: 0 } }); },
+      showContent: b.content.visible,
+      showHtml: b.content.visible && b.content.mode === 'html',
+      htmlInner: { __html: this.state.html },
+      rteRef: this.rteRef,
+      cardHtmlRef: this.cardHtmlRef,
+      stopProp: e => e.stopPropagation(),
+      onEditorDrag: this.onEditorDrag,
+      closeEditor: () => this.setState({ edOpen: false }),
+      editorStyle: (() => {
+        const open = !!this.state.edOpen, p = this.state.edPos || { x: 24, y: 24 };
+        return {
+          position: 'absolute', left: p.x, top: p.y, zIndex: 20, width: 340, maxHeight: 'calc(100% - 48px)',
+          display: 'flex', flexDirection: 'column', background: 'rgba(20,20,22,0.88)',
+          WebkitBackdropFilter: 'blur(24px) saturate(140%)', backdropFilter: 'blur(24px) saturate(140%)',
+          border: '1px solid rgba(255,255,255,0.1)', borderRadius: 14,
+          boxShadow: this.state.edDragging ? '0 30px 80px rgba(0,0,0,0.55)' : '0 20px 60px rgba(0,0,0,0.45)',
+          transformOrigin: 'top center',
+          opacity: open ? 1 : 0,
+          transform: open ? (this.state.edDragging ? 'scale(1.01)' : 'translateY(0) scale(1)') : 'translateY(10px) scale(0.96)',
+          filter: open ? 'blur(0px)' : 'blur(4px)',
+          visibility: open ? 'visible' : 'hidden',
+          pointerEvents: open ? 'auto' : 'none',
+          transition: open
+            ? 'opacity 200ms ease-out, transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.15), filter 200ms ease-out, box-shadow 200ms ease, visibility 0s'
+            : 'opacity 160ms ease-in, transform 180ms ease-in, filter 160ms ease-in, visibility 0s linear 180ms',
+        };
+      })(),
+      toggleVisible: () => this.setContent({ visible: !b.content.visible }),
+      visibleLabel: b.content.visible ? 'Hide on card' : 'Show on card',
+      visibleBtnStyle: { height: 24, padding: '0 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.14)', background: b.content.visible ? 'rgba(255,255,255,0.08)' : 'transparent', color: b.content.visible ? '#f2f2f3' : '#8e8e93', font: 'inherit', fontSize: 11, cursor: 'pointer' },
+      isVisual: b.content.editor !== 'html',
+      isHtmlMode: b.content.editor === 'html',
+      setVisual: () => this.setContent({ editor: 'visual' }),
+      setHtmlMode: () => this.setContent({ editor: 'html' }),
+      setLight: () => this.setContent({ tone: 'light' }),
+      setDark: () => this.setContent({ tone: 'dark' }),
+      visualTabStyle: segStyle(b.content.editor !== 'html'),
+      htmlModeStyle: segStyle(b.content.editor === 'html'),
+      lightStyle: segStyle(b.content.tone !== 'dark'),
+      darkStyle: segStyle(b.content.tone === 'dark'),
+      onRteInput: () => this.rte && this.setHtml(this.rte.innerHTML),
+      saveSel: () => { const s = window.getSelection(); if (s.rangeCount && this.rte && this.rte.contains(s.anchorNode)) this.sel = s.getRangeAt(0).cloneRange(); },
+      cmdBold: e => { e.preventDefault(); this.exec('bold'); },
+      cmdItalic: e => { e.preventDefault(); this.exec('italic'); },
+      cmdUnderline: e => { e.preventDefault(); this.exec('underline'); },
+      cmdLeft: e => { e.preventDefault(); this.exec('justifyLeft'); },
+      cmdCenter: e => { e.preventDefault(); this.exec('justifyCenter'); },
+      cmdRight: e => { e.preventDefault(); this.exec('justifyRight'); },
+      valignChips: [['top', '⤒', 'Align top'], ['middle', '↕', 'Align middle'], ['bottom', '⤓', 'Align bottom']].map(([k, icon, title]) => {
+        const on = (b.content.valign || 'bottom') === k;
+        return { icon, title, apply: e => { e.preventDefault(); this.setContent({ valign: k }); },
+          style: { height: 28, minWidth: 28, padding: '0 7px', display: 'grid', placeItems: 'center', border: 0, borderRadius: 6, background: on ? 'rgba(255,255,255,0.14)' : 'transparent', color: on ? '#ffffff' : '#d1d1d6', font: 'inherit', fontSize: 13, cursor: 'pointer' } };
+      }),
+      caseNone: e => { e.preventDefault(); this.applyStyle('text-transform', 'none'); },
+      caseUpper: e => { e.preventDefault(); this.applyStyle('text-transform', 'uppercase'); },
+      caseLower: e => { e.preventDefault(); this.applyStyle('text-transform', 'lowercase'); },
+      caseTitle: e => { e.preventDefault(); this.applyStyle('text-transform', 'capitalize'); },
+      onWeight: e => { const v = e.target.value; e.target.value = ''; this.applyStyle('font-weight', v); },
+      onTracking: e => { const v = e.target.value; e.target.value = ''; this.applyStyle('letter-spacing', v); },
+      onLeading: e => { const v = e.target.value; e.target.value = ''; this.applyStyle('line-height', v); },
+      onOpacity: e => { const v = e.target.value; e.target.value = ''; this.applyStyle('opacity', v); },
+      cmdClear: e => { e.preventDefault(); this.exec('removeFormat'); },
+      sizeChips: [12, 14, 18, 24, 32, 48].map(px => ({ label: String(px), title: px + 'px', apply: e => { e.preventDefault(); this.applySize(px); } })),
+      colorChips: ['#ffffff', '#aeaeb2', '#1d1d1f', '#ffd60a'].map(c => ({ c, apply: e => { e.preventDefault(); this.exec('foreColor', c); }, style: { width: 20, height: 20, margin: '0 3px', borderRadius: 10, border: '1px solid rgba(255,255,255,0.25)', background: c, cursor: 'pointer', padding: 0 } })),
+      htmlStyle: { position: 'relative', width: '100%', maxHeight: '100%', overflow: 'hidden', color: b.content.tone === 'dark' ? '#1d1d1f' : '#ffffff', pointerEvents: 'none' },
+      html: this.state.html,
+      onHtmlChange: e => this.setHtml(e.target.value),
+      onHtmlKey: e => {
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        const t = e.target, s = t.selectionStart, en = t.selectionEnd, val = t.value;
+        this.setHtml(val.slice(0, s) + '  ' + val.slice(en));
+        requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = s + 2; });
+      },
+      resetHtml: () => this.setHtml(SAMPLE_HTML),
+      preStyle: { display: tab2 === 'html' ? 'none' : 'block', flex: 1, minHeight: 0, margin: 0, padding: '14px 16px 18px', overflow: 'auto', fontFamily: "ui-monospace,'SF Mono',Menlo,monospace", fontSize: 12.5, lineHeight: 1.65, color: '#e5e5ea', whiteSpace: 'pre' },
+      textColor: b.content.text === 'dark' ? '#1d1d1f' : '#ffffff',
+      cardTitle: b.content.title,
+      hasSvg: b.mode !== 'off',
+      showCss: () => this.setState({ tab: 'css' }),
+      showSvg: () => this.setState({ tab: 'svg' }),
+      cssTabStyle: tabStyle(tab2 === 'css'),
+      svgTabStyle: tabStyle(tab2 === 'svg'),
+      showMapDownload: tab2 === 'svg' && b.mode === 'lens' && !!this.state.mapUrl,
+      mapUrl: this.state.mapUrl,
+      lines,
+      copyLabel: this.state.copied ? 'Copied' : 'Copy',
+      copy: () => {
+        const txt = tab2 === 'html' ? this.state.html : lines.map(l => l.a + l.p + l.v).join('\n');
+        const done = () => { this.setState({ copied: true }); clearTimeout(this.ct); this.ct = setTimeout(() => this.setState({ copied: false }), 1400); };
+        const fallback = () => {
+          const ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) {}
+          ta.remove();
+        };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

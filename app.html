@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass App Preview</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./vendor/dialkit.css">
+<script src="./vendor/dialkit.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#3b4452;color:#f5f6f8;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.dialkit-panel-header,.dialkit-actions-host,.dialkit-versions{display:none !important}
+a{color:#cfe3ff}a:hover{color:#ffffff}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh">
+  <div style="{{ bgStyle }}"></div>
+  {{ filterSvg }}
+
+  <div style="position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:16px 16px 160px;display:flex;flex-direction:column;gap:24px">
+
+    <div ref="{{ s.nav.ref }}" style="{{ s.nav.box }}">
+      <div style="{{ s.nav.layer }}"></div>
+      <div style="{{ s.nav.rim }}"></div>
+      <div style="position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 12px 10px 20px">
+        <div style="display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-0.01em">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M7.5 12a4.5 4.5 0 0 1 4.5-4.5"></path></svg>
+          <span>Glass UI</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="3">
+            <button onClick="{{ n.pick }}" style="{{ n.style }}">{{ n.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div ref="{{ s.hero.ref }}" style="{{ s.hero.box }}">
+      <div style="{{ s.hero.layer }}"></div>
+      <div style="{{ s.hero.rim }}"></div>
+      <div style="position:relative;padding:32px;display:flex;flex-direction:column;gap:10px">
+        <h1 style="margin:0;font-size:40px;font-weight:600;letter-spacing:-0.02em;line-height:1.1">Posts</h1>
+        <p style="margin:0;max-width:560px;font-size:16px;line-height:1.5;color:rgba(255,255,255,0.82)">Every glass surface on this screen reads the same settings. Open the floating button, drag a slider, and they all change together.</p>
+        <div style="font-size:13px;color:rgba(255,255,255,0.78)">{{ summary }}</div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+          <div ref="{{ c.g.ref }}" style="{{ c.g.box }}">
+            <div style="{{ c.g.layer }}"></div>
+            <div style="{{ c.g.rim }}"></div>
+            <button onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.btnStyle }}">{{ c.label }}</button>
+          </div>
+        </sc-for>
+      </div>
+      <div ref="{{ s.share.ref }}" style="{{ s.share.box }}">
+        <div style="{{ s.share.layer }}"></div>
+        <div style="{{ s.share.rim }}"></div>
+        <button aria-label="Share" style="position:relative;width:100%;height:100%;display:grid;place-items:center;background:none;border:0;color:inherit;cursor:pointer">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px">
+      <sc-for list="{{ cards }}" as="p" hint-placeholder-count="6">
+        <div ref="{{ p.g.ref }}" style="{{ p.g.box }}">
+          <div style="{{ p.g.layer }}"></div>
+          <div style="{{ p.g.rim }}"></div>
+          <div style="position:relative;padding:22px 22px 24px;display:flex;flex-direction:column;gap:10px;min-height:168px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.85)">
+              <span style="{{ p.dotStyle }}"></span>
+              <span>{{ p.status }}</span>
+            </div>
+            <div style="font-size:19px;font-weight:600;letter-spacing:-0.01em;line-height:1.3">{{ p.title }}</div>
+            <div style="margin-top:auto;font-size:13px;color:rgba(255,255,255,0.78)">{{ p.meta }}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div ref="{{ s.dock.ref }}" style="{{ s.dock.box }}">
+    <div style="{{ s.dock.layer }}"></div>
+    <div style="{{ s.dock.rim }}"></div>
+    <div style="position:relative;display:flex;gap:4px;padding:6px">
+      <sc-for list="{{ dockItems }}" as="d" hint-placeholder-count="4">
+        <button onClick="{{ d.pick }}" aria-label="{{ d.label }}" title="{{ d.label }}" style="{{ d.style }}">
+          <sc-if value="{{ d.isHome }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z"></path></svg></sc-if>
+          <sc-if value="{{ d.isCal }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></sc-if>
+          <sc-if value="{{ d.isAdd }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></sc-if>
+          <sc-if value="{{ d.isMe }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="9" r="3.5"></circle><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"></path></svg></sc-if>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div ref="{{ s.fab.ref }}" style="{{ s.fab.box }}">
+    <div style="{{ s.fab.layer }}"></div>
+    <div style="{{ s.fab.rim }}"></div>
+    <button onPointerDown="{{ onFabDown }}" onClick="{{ onFabClick }}" aria-label="Glass settings" aria-expanded="{{ open }}" title="Glass settings · drag to move" style="{{ fabBtnStyle }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
+    </button>
+  </div>
+
+  <sc-if value="{{ pickErr }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:60;padding:10px 14px;border-radius:10px;background:rgba(20,20,22,0.94);border:1px solid rgba(255,255,255,0.12);color:#f2f2f3;font-size:13px;pointer-events:none">{{ pickErr }}</div>
+  </sc-if>
+  <div style="{{ panelStyle }}">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 12px 12px 18px;border-bottom:1px solid rgba(255,255,255,0.08)">
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <div style="font-size:14px;font-weight:600">Glass settings</div>
+        <div style="font-size:12px;color:#a1a1a8">Applies to every glass surface</div>
+      </div>
+      <button onClick="{{ closePanel }}" aria-label="Close glass settings" style="width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#a1a1a8;cursor:pointer" style-hover="background:rgba(255,255,255,0.08);color:#f2f2f3">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid rgba(255,255,255,0.08)">
+          <span style="{{ tintSwatch }}"></span>
+          <span style="flex:1;font-size:12px;color:#c7c7cc">Tint <span style="font-family:ui-monospace,'SF Mono',Menlo,monospace;color:#8e8e93">{{ tintHex }}</span></span>
+          <button onClick="{{ pickTint }}" title="Pick the tint colour from anywhere on screen" style="height:30px;padding:0 10px;display:flex;align-items:center;gap:6px;border:0;border-radius:8px;background:rgba(255,255,255,0.08);color:#f2f2f3;font:inherit;font-size:12px;cursor:pointer" style-hover="background:rgba(255,255,255,0.14)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 3.3a2.4 2.4 0 0 0-3.4 0L14 6.6l-1-1-1.4 1.4 1 1L5 15.6V19h3.4l7.6-7.6 1 1 1.4-1.4-1-1 3.3-3.3a2.4 2.4 0 0 0 0-3.4z"></path></svg>Pick from screen</button>
+        </div>
+    <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column">
+      <sc-if value="{{ hasVariants }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:14px 18px 6px;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#a1a1a8">From the playground</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ variants }}" as="vr" hint-placeholder-count="2">
+              <button onClick="{{ vr.load }}" style="{{ vr.style }}">{{ vr.name }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+      <div style="padding:8px 6px 4px">
+        <div ref="{{ dialRef }}" style="position:relative;min-height:120px"></div>
+        <sc-if value="{{ dialError }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:10px 12px;font-size:12px;color:#ff9f8a">The glass controls failed to load. Reload the page to try again.</div>
+        </sc-if>
+      </div>
+      <div style="padding:12px 18px 14px;display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,0.08)">
+        <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#a1a1a8">Preview background</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+          <sc-for list="{{ scenes }}" as="sc" hint-placeholder-count="4">
+            <button onClick="{{ sc.pick }}" aria-label="{{ sc.label }} background" title="{{ sc.label }}" style="{{ sc.style }}"></button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid rgba(255,255,255,0.08)">
+      <a href="./" style="font-size:12px;color:#a1a1a8">Fine-tune in the playground</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const IS_CHROMIUM = typeof window !== 'undefined' && !!window.chrome;
+const DEFAULTS = {
+  frost: { blur: 0, saturate: 1, texture: 0 },
+  tint: { color: '#ffffff', opacity: 0.06, sheen: 0 },
+  rim: { width: 1, falloff: 0.5, bright: 1, faint: 0.05, angle: 315, spread: 30, bevel: 25, bevelSize: 10 },
+  edge: { highlight: 0, glow: 0, glowSize: 16, ishOpacity: 0, ishBlur: 12, ishY: 4, ishColor: '#000000' },
+  shadow: { y: 10, blur: 30, opacity: 0 },
+  refraction: { mode: IS_CHROMIUM ? 'lens' : 'off', strength: 35, bezel: 10, dispersion: 0, frequency: 0.012 },
+};
+const CONFIG = {
+  light: { angle: [-45, -180, 180, 1], intensity: [100, 0, 100, 1] },
+  refraction: [35, 0, 200, 1],
+  depth: [10, 2, 60, 0.01],
+  dispersion: [0, 0, 100, 1],
+  frost: [0, 0, 100, 0.01],
+  splay: [30, 0, 100, 1],
+  innerShadow: { _collapsed: true, color: { type: 'color', default: '#000000' }, opacity: [0, 0, 100, 1], blur: [12, 0, 60, 0.5], offsetY: [4, -30, 30, 1] },
+  rim: { width: [1, 0, 4, 0.1], softness: [0.5, 0, 2, 0.1], base: [5, 0, 100, 1], edgeLight: [25, 0, 100, 1], edgeLightSize: [10, 0, 40, 1] },
+  surface: { _collapsed: true, tint: { type: 'color', default: '#ffffff' }, tintAmount: [6, 0, 100, 1], saturation: [100, 0, 300, 1], frostTexture: [0, 0, 100, 1], sheen: [0, 0, 100, 1], innerGlow: [0, 0, 100, 1], glowSize: [16, 0, 80, 1] },
+  reset: { type: 'action', label: 'Reset glass' },
+};
+// The six dials map onto the full glass model; everything else stays fixed.
+function dialToV(d) {
+  d = d || {};
+  const n = (x, f) => (typeof x === 'number' && isFinite(x) ? x : f);
+  const light = d.light || {}, sf = d.surface || {}, ish = d.innerShadow || {};
+  return {
+    frost: { blur: n(d.frost, 0), saturate: n(sf.saturation, 100) / 100, texture: n(sf.frostTexture, 0) },
+    tint: { color: typeof sf.tint === 'string' && sf.tint ? sf.tint : '#ffffff', opacity: n(sf.tintAmount, 6) / 100, sheen: n(sf.sheen, 0) / 100 },
+    rim: { ...DEFAULTS.rim, width: n((d.rim || {}).width, 1), falloff: Math.min(2, Math.max(0, n((d.rim || {}).softness, 0.5))), faint: n((d.rim || {}).base, 5) / 100, bevel: n((d.rim || {}).edgeLight, 25), bevelSize: n((d.rim || {}).edgeLightSize, 10), angle: (n(light.angle, -45) + 360) % 360, bright: n(light.intensity, 100) / 100, spread: n(d.splay, 30) },
+    edge: { highlight: 0, glow: n(sf.innerGlow, 0) / 100, glowSize: n(sf.glowSize, 16), ishOpacity: n(ish.opacity, 0) / 100, ishBlur: n(ish.blur, 12), ishY: n(ish.offsetY, 4), ishColor: typeof ish.color === 'string' && ish.color ? ish.color : '#000000' },
+    refraction: { ...DEFAULTS.refraction, strength: n(d.refraction, 35), bezel: n(d.depth, 10), dispersion: n(d.dispersion, 0) },
+  };
+}
+function vToDial(v) {
+  return {
+    light: { angle: ((v.rim.angle + 180) % 360 + 360) % 360 - 180, intensity: Math.round(v.rim.bright * 100) },
+    refraction: v.refraction.strength, depth: v.refraction.bezel, dispersion: v.refraction.dispersion || 0,
+    frost: v.frost.blur, splay: v.rim.spread || 0,
+    rim: { width: v.rim.width, softness: v.rim.falloff, base: Math.round(v.rim.faint * 100), edgeLight: v.rim.bevel ?? 25, edgeLightSize: v.rim.bevelSize ?? 10 },
+    innerShadow: { color: v.edge.ishColor || '#000000', opacity: Math.round((v.edge.ishOpacity || 0) * 100), blur: v.edge.ishBlur ?? 12, offsetY: v.edge.ishY ?? 4 },
+    surface: { tint: v.tint.color, tintAmount: Math.round(v.tint.opacity * 100), saturation: Math.round((v.frost.saturate ?? 1) * 100), frostTexture: v.frost.texture || 0, sheen: Math.round(v.tint.sheen * 100), innerGlow: Math.round(v.edge.glow * 100), glowSize: v.edge.glowSize },
+  };
+}
+const SCENES = [
+  { id: 'slate', label: 'Slate', css: 'radial-gradient(circle at 12% 18%, rgba(255,140,105,.55) 0, transparent 26%), radial-gradient(circle at 88% 28%, rgba(90,140,255,.55) 0, transparent 28%), radial-gradient(circle at 68% 90%, rgba(40,200,160,.42) 0, transparent 30%), linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px) 0 0/8px 8px, linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px) 0 0/8px 8px, #46505f' },
+  { id: 'aurora', label: 'Aurora', css: 'radial-gradient(circle at 22% 30%, #ff5f6d 0, transparent 38%), radial-gradient(circle at 78% 24%, #4f7dff 0, transparent 42%), radial-gradient(circle at 58% 82%, #18c79c 0, transparent 40%), #0d0f1a' },
+  { id: 'dusk', label: 'Dusk', css: 'radial-gradient(circle at 62% 30%, rgba(255,226,170,.6) 0, transparent 22%), linear-gradient(180deg, #c9785f 0%, #7a4f8f 45%, #1f2a44 100%)' },
+  { id: 'ink', label: 'Ink', css: 'linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px) 0 0/24px 24px, linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px) 0 0/24px 24px, #15161a' },
+];
+const POSTS = [
+  { id: 'p1', title: 'Spring launch teaser', meta: 'Instagram · Reel', status: 'Drafted' },
+  { id: 'p2', title: 'Behind the build, part 2', meta: 'Blog · Article', status: 'Scheduled' },
+  { id: 'p3', title: 'Community meetup recap', meta: 'Newsletter', status: 'Published' },
+  { id: 'p4', title: 'Feature tour: dark mode', meta: 'YouTube · Short', status: 'Drafted' },
+  { id: 'p5', title: 'Customer story: studio rebrand', meta: 'LinkedIn · Post', status: 'Scheduled' },
+  { id: 'p6', title: 'Release notes 2.4', meta: 'Changelog', status: 'Published' },
+];
+const STATUS_DOT = { Drafted: '#ffd27a', Scheduled: '#8ab4ff', Published: '#6ee7b7' };
+const FAB_KEY = 'glassApp.fab', BG_KEY = 'glassApp.bg';
+
+const grainUrl = t => `url("data:image/svg+xml,${`<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  ${+(t / 100 * 0.35).toFixed(3)} 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>`.replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+function merge(a, b) {
+  const o = { ...a };
+  for (const k in b || {}) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? merge(a[k] || {}, b[k]) : b[k];
+  return o;
+}
+function rgba(color, alpha) {
+  const a = +(+alpha).toFixed(3);
+  const m = /^#([0-9a-f]{3,8})$/i.exec(color || '');
+  if (m) {
+    let h = m[1];
+    if (h.length <= 4) h = h.split('').map(c => c + c).join('');
+    const n = parseInt(h.slice(0, 6), 16);
+    return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${a})`;
+  }
+  return `color-mix(in srgb, ${color} ${Math.round(a * 100)}%, transparent)`;
+}
+function lensMap(w, h, r, bezel) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+  r = Math.min(r, w / 2, h / 2);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2;
+    const qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0), ol = Math.hypot(ox, oy);
+    const t = -(ol + Math.min(Math.max(qx, qy), 0) - r);
+    let dx = 0, dy = 0;
+    if (t > 0 && t < bezel) {
+      let a = 1 - t / bezel; a = a * a;
+      let nx, ny;
+      if (qx > 0 && qy > 0) { nx = ox / ol * Math.sign(px); ny = oy / ol * Math.sign(py); }
+      else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
+      dx = -nx * a; dy = -ny * a;
+    }
+    const i = (y * w + x) * 4;
+    d[i] = 128 + dx * 127; d[i + 1] = 128 + dy * 127; d[i + 2] = 128; d[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c.toDataURL('image/png');
+}
+const svgUrl = svg => `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+const rn = n => +(+n).toFixed(3);
+
+class Component extends DCLogic {
+  dialRef = React.createRef();
+  _refs = {};
+  _radius = {};
+  _mapKeys = {};
+  _obs = new Map();
+  _onWinResize = () => this.forceUpdate();
+  state = (() => {
+    let fab = null, bg = 'slate';
+    try { fab = JSON.parse(localStorage.getItem(FAB_KEY) || 'null'); } catch (e) {}
+    try { bg = localStorage.getItem(BG_KEY) || 'slate'; } catch (e) {}
+    return { v: DEFAULTS, sizes: {}, maps: {}, mapVer: 0, fab, fabDragging: false, open: false, bg, filter: 'All', nav: 'Posts', dock: 'home', variants: [], dialError: false };
+  })();
+
+  componentDidMount() {
+    window.addEventListener('resize', this._onWinResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      this._ro = new ResizeObserver(entries => {
+        const sizes = { ...this.state.sizes }; let ch = false;
+        for (const e of entries) {
+          const id = this._obs.get(e.target); if (!id) continue;
+          const w = Math.round(e.target.offsetWidth), h = Math.round(e.target.offsetHeight);
+          if (!w || !h) continue;
+          if (!sizes[id] || sizes[id].w !== w || sizes[id].h !== h) { sizes[id] = { w, h }; ch = true; }
+        }
+        if (ch) this.setState({ sizes });
+      });
+    }
+    this.observeAll();
+    let tries = 0;
+    const boot = () => {
+      if (this.dead) return;
+      const DK = window.DialKit;
+      if (!DK || !this.dialRef.current) { if (++tries > 100) return this.setState({ dialError: true }); return this.t = setTimeout(boot, 100); }
+      this.root = DK.createDialRoot({ theme: 'dark', mode: 'inline', target: this.dialRef.current });
+      this.kit = DK.createDialKit('Glass', CONFIG, {
+        id: 'glass-app-theme-v8', persist: true,
+        onAction: p => { if (p === 'reset') this.kit.resetValues(); },
+      });
+      this.setState({ v: { ...dialToV(this.kit.values), shadow: DEFAULTS.shadow } });
+      this.kit.subscribe(() => this.setState({ v: { ...dialToV(this.kit.values), shadow: DEFAULTS.shadow } }));
+    };
+    boot();
+  }
+  componentWillUnmount() {
+    this.dead = true;
+    window.removeEventListener('resize', this._onWinResize);
+    clearTimeout(this.t); clearTimeout(this.mt);
+    if (this._ro) this._ro.disconnect();
+    try { this.kit && this.kit.destroy(); this.root && this.root.destroy(); } catch (e) {}
+  }
+  componentDidUpdate() {
+    this.observeAll();
+    if (!this.mt) this.mt = setTimeout(() => { this.mt = null; this.updateMaps(); }, 50);
+  }
+  refFor(id) { return this._refs[id] || (this._refs[id] = React.createRef()); }
+  observeAll() {
+    if (!this._ro) return;
+    for (const id in this._refs) {
+      const el = this._refs[id].current;
+      if (el && this._obs.get(el) !== id) { this._obs.set(el, id); this._ro.observe(el); }
+    }
+  }
+  updateMaps() {
+    if (this.dead || !this._b || this._b.mode !== 'lens') return;
+    const bezel = this._b.refraction.bezel;
+    const maps = { ...this.state.maps }; let changed = false;
+    for (const id in this.state.sizes) {
+      const { w, h } = this.state.sizes[id];
+      const R = Math.min(this._radius[id] ?? 24, w / 2, h / 2);
+      const key = [w, h, Math.round(R), bezel].join('x');
+      if (this._mapKeys[id] === key) continue;
+      this._mapKeys[id] = key; maps[id] = lensMap(w, h, R, bezel); changed = true;
+    }
+    if (changed) this.setState(s => ({ maps, mapVer: s.mapVer + 1 }));
+  }
+
+  buildB(v) {
+    const { frost, tint, rim, edge, shadow, refraction } = v;
+    const tintBg = rgba(tint.color, tint.opacity);
+    const background = ((frost.texture || 0) > 0 ? grainUrl(frost.texture) + ', ' : '') + (tint.sheen > 0 ? `linear-gradient(135deg, rgba(255, 255, 255, ${rn(tint.sheen)}) 0%, rgba(255, 255, 255, 0) 60%), ${tintBg}` : tintBg);
+    const inner = [edge.highlight > 0 ? `inset 0 1px 0 rgba(255, 255, 255, ${rn(edge.highlight)})` : null, `inset 0 0 ${rn(edge.glowSize)}px rgba(255, 255, 255, ${rn(edge.glow)})`, (edge.ishOpacity || 0) > 0 ? `inset 0 ${rn(edge.ishY ?? 4)}px ${rn(edge.ishBlur ?? 12)}px ${rgba(edge.ishColor || '#000000', edge.ishOpacity)}` : null].filter(Boolean).join(', ');
+    const mode = IS_CHROMIUM ? refraction.mode : 'off';
+    const fkey = [refraction.strength, refraction.dispersion || 0, refraction.frequency, frost.texture || 0].map(x => String(rn(x)).replace(/[^0-9]/g, '_')).join('-');
+    return {
+      v, rim, refraction, mode, fkey, background, inner,
+      outer: `0 ${rn(shadow.y)}px ${rn(shadow.blur)}px rgba(0, 0, 0, ${rn(shadow.opacity)})`,
+      frostStr: `blur(${rn(frost.blur)}px)` + (Math.abs((frost.saturate ?? 1) - 1) > 0.001 ? ` saturate(${rn((frost.saturate ?? 1) * 100)}%)` : ''),
+    };
+  }
+  rimUrl(R) {
+    if (this._rimCache[R]) return this._rimCache[R];
+    const rim = this._b.rim;
+    const hair = 1 / (window.devicePixelRatio || 1);
+    const sw = Math.max(rim.width, hair), rimK = Math.min(1, rim.width / sw), a = rim.angle * Math.PI / 180;
+    const sx = Math.sin(a), sy = -Math.cos(a), half = (Math.abs(sx) + Math.abs(sy)) / 2, s = (rim.spread ?? 0) / 2;
+    const stop = (o, op) => `<stop offset='${rn(o)}' stop-color='white' stop-opacity='${rn(op * rimK)}'/>`;
+    const fo = rim.falloff ?? 6, d = sw + fo * 0.5, sd = fo * 0.5;
+    const full = `width='100%' height='100%' rx='${rn(R)}'`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><defs>`
+      + `<linearGradient id='g' x1='${rn(0.5 - sx * half)}' y1='${rn(0.5 - sy * half)}' x2='${rn(0.5 + sx * half)}' y2='${rn(0.5 + sy * half)}'>${stop(0, rim.bright)}${stop((50 - s) / 100, rim.faint)}${stop((50 + s) / 100, rim.faint)}${stop(1, rim.bright)}</linearGradient>`
+      + ((rim.bevel || 0) > 0 ? `<linearGradient id='g2' x1='${rn(0.5 - sx * half)}' y1='${rn(0.5 - sy * half)}' x2='${rn(0.5 + sx * half)}' y2='${rn(0.5 + sy * half)}'>${stop(0, rim.bright)}${stop((50 - s) / 100, 0)}${stop((50 + s) / 100, 0)}${stop(1, rim.bright)}</linearGradient>`
+        + `<filter id='b2' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='${rn(Math.max(0.5, (rim.bevelSize || 10) / 2))}'/></filter>`
+        + `<mask id='m2' maskUnits='userSpaceOnUse' x='0' y='0' width='100%' height='100%'><rect ${full} fill='none' stroke='white' stroke-width='${rn(2 * (rim.bevelSize || 10))}' filter='url(%23b2)'/></mask>` : '')
+      + `<clipPath id='c'><rect ${full}/></clipPath>`
+      + (sd > 0 ? `<filter id='b' x='-20%' y='-20%' width='140%' height='140%'><feGaussianBlur stdDeviation='${rn(sd)}'/></filter>` : '')
+      + `<mask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='100%' height='100%'>`
+      + (sd > 0 ? `<rect ${full} fill='none' stroke='white' stroke-width='${rn(2 * d)}' filter='url(%23b)'/>` : '')
+      + `<rect ${full} fill='none' stroke='white' stroke-width='${rn(2 * sw)}'/></mask></defs>`
+      + ((rim.bevel || 0) > 0 ? `<rect width='100%' height='100%' fill='url(%23g2)' mask='url(%23m2)' clip-path='url(%23c)' opacity='${rn(rim.bevel / 100)}'/>` : '')
+      + `<rect width='100%' height='100%' fill='url(%23g)' mask='url(%23m)' clip-path='url(%23c)'/></svg>`;
+    return this._rimCache[R] = svgUrl(svg);
+  }
+  // One glass surface: every value comes from the shared settings in this._b.
+  g(id, spec, extra) {
+    const b = this._b, sz = this.state.sizes[id];
+    this._radius[id] = spec;
+    const R = Math.round(sz ? Math.min(spec, sz.w / 2, sz.h / 2) : Math.min(spec, 26));
+    let fid = null;
+    if (b.mode === 'lens' && this.state.maps[id] && sz) fid = `glens-${id}-${this.state.mapVer}-${b.fkey}`;
+    else if (b.mode === 'frosted') fid = `gfrost-${b.fkey}`;
+    const mask = `${svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'><rect width='100%' height='100%' rx='${R}'/></svg>`)} center / 100% 100% no-repeat`;
+    return {
+      ref: this.refFor(id),
+      box: { position: 'relative', isolation: 'isolate', borderRadius: R, boxShadow: b.outer, color: '#ffffff', ...extra },
+      layer: {
+        position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', borderRadius: R, background: b.background,
+        WebkitBackdropFilter: b.frostStr, backdropFilter: (fid ? `url(#${fid}) ` : '') + b.frostStr,
+        boxShadow: b.inner, WebkitMask: mask, mask,
+      },
+      rim: b.rim.width > 0 ? { position: 'absolute', inset: 0, borderRadius: R, pointerEvents: 'none', background: `${this.rimUrl(R)} center / 100% 100% no-repeat` } : { display: 'none' },
+    };
+  }
+  filterKids(src, m) {
+    const h = React.createElement;
+    const kids = this.filterBase(src, m);
+    const tex = this._b.v.frost.texture || 0;
+    if (tex > 0) {
+      kids[kids.length - 1] = React.cloneElement(kids[kids.length - 1], { result: 'lo' });
+      kids.push(h('feTurbulence', { key: 'ft', type: 'fractalNoise', baseFrequency: 0.15, numOctaves: 2, seed: 7, result: 'fn' }),
+        h('feDisplacementMap', { key: 'fd', in: 'lo', in2: 'fn', scale: +(tex * 0.3).toFixed(2), xChannelSelector: 'R', yChannelSelector: 'G' }));
+    }
+    return kids;
+  }
+  filterBase(src, m) {
+    const h = React.createElement, rf = this._b.refraction, k = (rf.dispersion || 0) / 100 * 0.8;
+    const disp = (key, sc, res) => h('feDisplacementMap', { key, in: 'SourceGraphic', in2: m, scale: sc, xChannelSelector: 'R', yChannelSelector: 'G', result: res });
+    if (k <= 0) return [src, disp('d', rf.strength)];
+    const ch = (c, f, mat) => [disp('d' + c, rf.strength * f, 'd' + c), h('feColorMatrix', { key: 'm' + c, in: 'd' + c, type: 'matrix', values: mat, result: 'c' + c })];
+    return [src,
+      ...ch('r', 1 + k, '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'),
+      ...ch('g', 1, '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0'),
+      ...ch('b', 1 - k, '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'),
+      h('feBlend', { key: 'x1', in: 'cr', in2: 'cg', mode: 'screen', result: 'rg' }),
+      h('feBlend', { key: 'x2', in: 'rg', in2: 'cb', mode: 'screen' })];
+  }
+  filterSvg() {
+    const h = React.createElement, b = this._b, filters = [];
+    if (b.mode === 'frosted') {
+      const id = `gfrost-${b.fkey}`;
+      filters.push(h('filter', { id, key: id, colorInterpolationFilters: 'sRGB' },
+        this.filterKids(h('feTurbulence', { key: 't', type: 'fractalNoise', baseFrequency: b.refraction.frequency, numOctaves: 2, seed: 3, result: 'noise' }), 'noise')));
+    } else if (b.mode === 'lens') {
+      for (const sid in this.state.maps) {
+        const sz = this.state.sizes[sid]; if (!sz) continue;
+        const id = `glens-${sid}-${this.state.mapVer}-${b.fkey}`;
+        filters.push(h('filter', { id, key: id, colorInterpolationFilters: 'sRGB' },
+          this.filterKids(h('feImage', { key: 'i', href: this.state.maps[sid], x: 0, y: 0, width: sz.w, height: sz.h, preserveAspectRatio: 'none', result: 'map' }), 'map')));
+      }
+    }
+    if (!filters.length) return null;
+    return h('svg', { width: 0, height: 0, style: { position: 'absolute' }, 'aria-hidden': true }, filters);
+  }
+
+  fabXY() {
+    const W = window.innerWidth, H = window.innerHeight;
+    const p = this.state.fab || { x: W - 84, y: Math.round(H / 2 - 28) };
+    return { x: Math.max(12, Math.min(W - 68, p.x)), y: Math.max(12, Math.min(H - 68, p.y)) };
+  }
+  onFabDown = e => {
+    if (e.button !== 0) return;
+    const p0 = this.fabXY(), sx = e.clientX, sy = e.clientY;
+    this._fabMoved = false;
+    const move = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!this._fabMoved && Math.hypot(dx, dy) < 4) return;
+      this._fabMoved = true;
+      this.setState({ fab: { x: p0.x + dx, y: p0.y + dy }, fabDragging: true });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+      this.setState({ fabDragging: false });
+      if (this._fabMoved) { try { localStorage.setItem(FAB_KEY, JSON.stringify(this.fabXY())); } catch (err) {} }
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
+  onFabClick = () => {
+    if (this._fabMoved) { this._fabMoved = false; return; }
+    if (!this.state.open) this.readVariants();
+    this.setState(s => ({ open: !s.open }));
+  };
+  readVariants() {
+    let variants = [];
+    try { variants = JSON.parse(localStorage.getItem('glass-variants') || '[]'); } catch (e) {}
+    this.setState({ variants: Array.isArray(variants) ? variants : [] });
+  }
+  pickColor(cb) {
+    const fail = msg => { this.setState({ pickErr: msg }); clearTimeout(this._pt); this._pt = setTimeout(() => this.setState({ pickErr: '' }), 3500); };
+    if (typeof window.EyeDropper !== 'function') return fail('Picking a colour from the screen needs Chrome, Edge or Arc.');
+    let ed; try { ed = new window.EyeDropper(); } catch (e) { return fail('The browser blocked the screen colour picker here.'); }
+    ed.open().then(r => {
+      let c = (r && r.sRGBHex) || '';
+      const m = /^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i.exec(c);
+      if (m) c = '#' + [m[1], m[2], m[3]].map(n => (+n).toString(16).padStart(2, '0')).join('');
+      if (/^#[0-9a-f]{6}$/i.test(c)) cb(c.toLowerCase());
+    }, e => { if (!e || e.name !== 'AbortError') fail('The browser blocked the screen colour picker here.'); });
+  }
+  pickTint() {
+    this.pickColor(hex => {
+      if (!this.kit) return;
+      const d = vToDial(this.state.v);
+      try { this.kit.setValues({ ...d, surface: { ...d.surface, tint: hex } }); } catch (e) {}
+    });
+  }
+  loadVariant(x) {
+    const { size: _s, content: _c, shadow: _sh, ...vv } = x.v || {};
+    if (this.kit) { try { this.kit.setValues(vToDial(merge(DEFAULTS, vv))); } catch (e) {} }
+    this.setState({ v: { ...merge(DEFAULTS, vv), shadow: DEFAULTS.shadow }, activeVariant: x.id });
+  }
+
+  renderVals() {
+    this._b = this.buildB(this.state.v);
+    this._rimCache = {};
+    const W = window.innerWidth, H = window.innerHeight, f = this.fabXY();
+    const scene = SCENES.find(x => x.id === this.state.bg) || SCENES[0];
+    const PW = Math.min(340, W - 24);
+    let left = f.x + 28 > W / 2 ? f.x - PW - 12 : f.x + 68;
+    left = Math.max(12, Math.min(W - PW - 12, left));
+    const lower = f.y + 28 > H / 2;
+    const open = this.state.open;
+    const counts = POSTS.reduce((o, p) => (o[p.status] = (o[p.status] || 0) + 1, o), {});
+    const shown = this.state.filter === 'All' ? POSTS : POSTS.filter(p => p.status === this.state.filter);
+    const textBtn = on => ({ height: 36, padding: '0 14px', border: 0, borderRadius: 10, background: on ? 'rgba(255,255,255,0.14)' : 'transparent', color: on ? '#ffffff' : 'rgba(255,255,255,0.8)', font: 'inherit', fontSize: 14, fontWeight: on ? 600 : 500, cursor: 'pointer' });
+    return {
+      bgStyle: { position: 'fixed', inset: 0, zIndex: 0, background: scene.css },
+      filterSvg: this.filterSvg(),
+      s: {
+        nav: this.g('nav', 22, { position: 'sticky', top: 16, zIndex: 10 }),
+        hero: this.g('hero', 32),
+        share: this.g('share', 999, { width: 64, height: 64, flex: 'none' }),
+        dock: this.g('dock', 999, { position: 'fixed', left: '50%', bottom: 20, transform: 'translateX(-50%)', zIndex: 20 }),
+        fab: this.g('fab', 999, { position: 'fixed', left: f.x, top: f.y, width: 56, height: 56, zIndex: 40, transition: this.state.fabDragging ? 'none' : 'left 160ms ease-out, top 160ms ease-out' }),
+      },
+      navItems: ['Posts', 'Calendar', 'Insights'].map(label => ({ label, pick: () => this.setState({ nav: label }), style: textBtn(this.state.nav === label) })),
+      summary: `${POSTS.length} posts · ${counts.Drafted || 0} drafted · ${counts.Scheduled || 0} scheduled · ${counts.Published || 0} published`,
+      chips: ['All', 'Drafted', 'Scheduled', 'Published'].map(label => {
+        const on = this.state.filter === label;
+        return { label, on, g: this.g('chip-' + label, 999), pick: () => this.setState({ filter: label }),
+          btnStyle: { position: 'relative', height: 52, padding: '0 24px', background: 'none', border: 0, color: '#ffffff', opacity: on ? 1 : 0.78, font: 'inherit', fontSize: 17, fontWeight: on ? 600 : 400, letterSpacing: '0.01em', cursor: 'pointer' } };
+      }),
+      cards: shown.map(p => ({ ...p, g: this.g('card-' + p.id, 24),
+        dotStyle: { width: 8, height: 8, borderRadius: 4, flex: 'none', background: STATUS_DOT[p.status] } })),
+      dockItems: [['home', 'Home'], ['cal', 'Calendar'], ['add', 'New post'], ['me', 'Profile']].map(([id, label]) => {
+        const on = this.state.dock === id;
+        return { label, isHome: id === 'home', isCal: id === 'cal', isAdd: id === 'add', isMe: id === 'me', pick: () => this.setState({ dock: id }),
+          style: { width: 52, height: 52, display: 'grid', placeItems: 'center', border: 0, borderRadius: 26, background: on ? 'rgba(255,255,255,0.16)' : 'transparent', color: on ? '#ffffff' : 'rgba(255,255,255,0.8)', cursor: 'pointer' } };
+      }),
+      open,
+      onFabDown: this.onFabDown,
+      onFabClick: this.onFabClick,
+      fabBtnStyle: { position: 'relative', width: '100%', height: '100%', display: 'grid', placeItems: 'center', background: 'none', border: 0, borderRadius: '50%', color: '#ffffff', cursor: this.state.fabDragging ? 'grabbing' : 'grab', touchAction: 'none' },
+      closePanel: () => this.setState({ open: false }),
+      panelStyle: {
+        position: 'fixed', left, width: PW, zIndex: 50,
+        ...(lower ? { bottom: Math.max(12, H - (f.y + 56)) } : { top: Math.max(12, f.y) }),
+        maxHeight: Math.max(240, Math.min(H - 24, lower ? f.y + 56 - 12 : H - f.y - 12)),
+        display: 'flex', flexDirection: 'column', background: 'rgba(18,18,20,0.92)', color: '#f2f2f3',
+        WebkitBackdropFilter: 'blur(24px) saturate(140%)', backdropFilter: 'blur(24px) saturate(140%)',
+        border: '1px solid rgba(255,255,255,0.1)', borderRadius: 16, boxShadow: '0 24px 70px rgba(0,0,0,0.5)',
+        transformOrigin: lower ? 'bottom center' : 'top center',
+        opacity: open ? 1 : 0, transform: open ? 'scale(1)' : 'scale(0.96)', visibility: open ? 'visible' : 'hidden', pointerEvents: open ? 'auto' : 'none',
+        transition: open ? 'opacity 180ms ease-out, transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15), visibility 0s' : 'opacity 140ms ease-in, transform 160ms ease-in, visibility 0s linear 160ms',
+      },
+      dialRef: this.dialRef,
+      pickTint: () => this.pickTint(),
+      tintHex: this.state.v.tint.color,
+      tintSwatch: { width: 22, height: 22, flex: 'none', borderRadius: 6, background: this.state.v.tint.color, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.25)' },
+      pickErr: this.state.pickErr || '',
+      dialError: this.state.dialError,
+      hasVariants: this.state.variants.length > 0,
+      variants: this.state.variants.map(x => {
+        const on = this.state.activeVariant === x.id;
+        return { name: x.name, load: () => this.loadVariant(x),
+          style: { height: 30, padding: '0 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.14)', background: on ? '#f2f2f3' : 'transparent', color: on ? '#111113' : '#e5e5ea', font: 'inherit', fontSize: 12, fontWeight: 500, cursor: 'pointer' } };
+      }),
+      scenes: SCENES.map(sc => ({ label: sc.label, pick: () => { this.setState({ bg: sc.id }); try { localStorage.setItem(BG_KEY, sc.id); } catch (e) {} },
+        style: { width: '100%', aspectRatio: '1 / 1', minHeight: 44, borderRadius: 10, border: 0, padding: 0, cursor: 'pointer', background: sc.css, boxShadow: this.state.bg === sc.id ? '0 0 0 2px #121214, 0 0 0 4px #4f9dff' : 'inset 0 0 0 1px rgba(255,255,255,0.14)' } })),
+    };
+  }
+}
+</script>
+</body>
+</html>
