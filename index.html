@@ -284,11 +284,6 @@ a{color:#64a8ff}a:hover{color:#9cc8ff}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
           </button>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.08)">
-          <span style="{{ tintSwatch }}"></span>
-          <span style="flex:1;font-size:12px;color:#c7c7cc">Tint <span style="font-family:ui-monospace,'SF Mono',Menlo,monospace;color:#8e8e93">{{ tintHex }}</span></span>
-          <button onClick="{{ pickTint }}" title="Pick the tint colour from anywhere on screen" style="height:30px;padding:0 10px;display:flex;align-items:center;gap:6px;border:0;border-radius:8px;background:rgba(255,255,255,0.08);color:#f2f2f3;font:inherit;font-size:12px;cursor:pointer" style-hover="background:rgba(255,255,255,0.14)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 3.3a2.4 2.4 0 0 0-3.4 0L14 6.6l-1-1-1.4 1.4 1 1L5 15.6V19h3.4l7.6-7.6 1 1 1.4-1.4-1-1 3.3-3.3a2.4 2.4 0 0 0 0-3.4z"></path></svg>Pick from screen</button>
-        </div>
         <div style="flex:1;min-height:0;overflow-y:auto;padding:6px 4px 8px">
           <div ref="{{ dialRef }}" style="position:relative;min-height:120px"></div>
           <sc-if value="{{ dialError }}" hint-placeholder-val="{{ false }}">
@@ -470,7 +465,7 @@ function decodeGlass(text) {
   } catch (e) { return null; }
   if (!obj || typeof obj !== 'object') return null;
   const dial = obj.glass && typeof obj.glass === 'object' ? obj.glass : obj;
-  const known = ['light', 'refraction', 'depth', 'dispersion', 'frost', 'splay', 'rim', 'surface', 'innerShadow'];
+  const known = ['light', 'lens', 'refraction', 'depth', 'dispersion', 'frost', 'splay', 'rim', 'surface', 'innerShadow'];
   if (!known.some(k => k in dial)) return null;
   // Normalise through the glass model so missing or odd values fall back to defaults.
   return { name: typeof obj.name === 'string' ? obj.name.slice(0, 60) : 'Imported glass', dial: vToDial(merge(DEFAULTS, dialToV(dial))) };
@@ -510,11 +505,7 @@ const SHADOW_FIELDS = [['y', 'Offset Y', -40, 80, 1], ['blur', 'Blur', 0, 160, 1
 const SIZE_FIELDS = [['width', 'Width', 0, 720, 1], ['height', 'Height', 0, 560, 1], ['radius', 'Radius', 0, 200, 1], ['padding', 'Padding', 0, 64, 1]];
 const CONFIG = {
   light: { angle: [-45, -180, 180, 1], intensity: [100, 0, 100, 1] },
-  refraction: [35, 0, 200, 1],
-  depth: [10, 2, 60, 0.01],
-  dispersion: [0, 0, 100, 1],
-  frost: [0, 0, 100, 0.01],
-  splay: [30, 0, 100, 1],
+  lens: { refraction: [35, 0, 200, 1], depth: [10, 2, 60, 0.01], dispersion: [0, 0, 100, 1], frost: [0, 0, 100, 0.01], splay: [30, 0, 100, 1] },
   innerShadow: { _collapsed: true, color: { type: 'color', default: '#000000' }, opacity: [0, 0, 100, 1], blur: [12, 0, 60, 0.5], offsetY: [4, -30, 30, 1] },
   rim: { width: [1, 0, 4, 0.1], softness: [0.5, 0, 2, 0.1], base: [5, 0, 100, 1], edgeLight: [25, 0, 100, 1], edgeLightSize: [10, 0, 40, 1] },
   surface: { _collapsed: true, tint: { type: 'color', default: '#ffffff' }, tintAmount: [6, 0, 100, 1], saturation: [100, 0, 300, 1], sheen: [0, 0, 100, 1], innerGlow: [0, 0, 100, 1], glowSize: [16, 0, 80, 1] },
@@ -525,19 +516,19 @@ function dialToV(d) {
   d = d || {};
   const n = (x, f) => (typeof x === 'number' && isFinite(x) ? x : f);
   const light = d.light || {}, sf = d.surface || {}, ish = d.innerShadow || {};
+  const L = d.lens && typeof d.lens === 'object' ? d.lens : d; // older codes kept these at the top level
   return {
-    frost: { blur: n(d.frost, 0), saturate: n(sf.saturation, 100) / 100, texture: 0 },
+    frost: { blur: n(L.frost, 0), saturate: n(sf.saturation, 100) / 100, texture: 0 },
     tint: { color: typeof sf.tint === 'string' && sf.tint ? sf.tint : '#ffffff', opacity: n(sf.tintAmount, 6) / 100, sheen: n(sf.sheen, 0) / 100 },
-    rim: { ...DEFAULTS.rim, width: n((d.rim || {}).width, 1), falloff: Math.min(2, Math.max(0, n((d.rim || {}).softness, 0.5))), faint: n((d.rim || {}).base, 5) / 100, bevel: n((d.rim || {}).edgeLight, 25), bevelSize: n((d.rim || {}).edgeLightSize, 10), angle: (n(light.angle, -45) + 360) % 360, bright: n(light.intensity, 100) / 100, spread: n(d.splay, 30) },
+    rim: { ...DEFAULTS.rim, width: n((d.rim || {}).width, 1), falloff: Math.min(2, Math.max(0, n((d.rim || {}).softness, 0.5))), faint: n((d.rim || {}).base, 5) / 100, bevel: n((d.rim || {}).edgeLight, 25), bevelSize: n((d.rim || {}).edgeLightSize, 10), angle: (n(light.angle, -45) + 360) % 360, bright: n(light.intensity, 100) / 100, spread: n(L.splay, 30) },
     edge: { highlight: 0, glow: n(sf.innerGlow, 0) / 100, glowSize: n(sf.glowSize, 16), ishOpacity: n(ish.opacity, 0) / 100, ishBlur: n(ish.blur, 12), ishY: n(ish.offsetY, 4), ishColor: typeof ish.color === 'string' && ish.color ? ish.color : '#000000' },
-    refraction: { ...DEFAULTS.refraction, strength: n(d.refraction, 35), bezel: n(d.depth, 10), dispersion: n(d.dispersion, 0) },
+    refraction: { ...DEFAULTS.refraction, strength: n(L.refraction, 35), bezel: n(L.depth, 10), dispersion: n(L.dispersion, 0) },
   };
 }
 function vToDial(v) {
   return {
     light: { angle: ((v.rim.angle + 180) % 360 + 360) % 360 - 180, intensity: Math.round(v.rim.bright * 100) },
-    refraction: v.refraction.strength, depth: v.refraction.bezel, dispersion: v.refraction.dispersion || 0,
-    frost: v.frost.blur, splay: v.rim.spread || 0,
+    lens: { refraction: v.refraction.strength, depth: v.refraction.bezel, dispersion: v.refraction.dispersion || 0, frost: v.frost.blur, splay: v.rim.spread || 0 },
     rim: { width: v.rim.width, softness: v.rim.falloff, base: Math.round(v.rim.faint * 100), edgeLight: v.rim.bevel ?? 25, edgeLightSize: v.rim.bevelSize ?? 10 },
     innerShadow: { color: v.edge.ishColor || '#000000', opacity: Math.round((v.edge.ishOpacity || 0) * 100), blur: v.edge.ishBlur ?? 12, offsetY: v.edge.ishY ?? 4 },
     surface: { tint: v.tint.color, tintAmount: Math.round(v.tint.opacity * 100), saturation: Math.round((v.frost.saturate ?? 1) * 100), frostTexture: v.frost.texture || 0, sheen: Math.round(v.tint.sheen * 100), innerGlow: Math.round(v.edge.glow * 100), glowSize: v.edge.glowSize },
@@ -962,7 +953,7 @@ class Component extends DCLogic {
     const v = this.state.v, sd = this.state.saveName || '';
     const hit = sd.trim() && variants.find(x => x.name.toLowerCase() === sd.trim().toLowerCase());
     const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
-    const summ = x => { const g = vToDial(merge(DEFAULTS, x.v || {})); return `Refraction ${g.refraction} · Depth ${+(+g.depth).toFixed(1)} · Frost ${+(+g.frost).toFixed(1)} · Light ${g.light.angle}°`; };
+    const summ = x => { const g = vToDial(merge(DEFAULTS, x.v || {})); return `Refraction ${g.lens.refraction} · Depth ${+(+g.lens.depth).toFixed(1)} · Frost ${+(+g.lens.frost).toFixed(1)} · Light ${g.light.angle}°`; };
     const close = () => this.setState({ modal: null, renaming: null, confirmDel: null });
     const doSave = () => this.saveNamed(sd);
     return {
@@ -992,7 +983,7 @@ class Component extends DCLogic {
           importText: txt,
           onImportText: e => this.setState({ importText: e.target.value }),
           importOk: ok, importBad: !!txt.trim() && !ok, importDisabled: !ok,
-          importSummary: g ? `“${dec.name}”\nLight       ${g.light.angle}°, ${g.light.intensity}%\nRefraction  ${g.refraction}, depth ${+(+g.depth).toFixed(2)}, dispersion ${g.dispersion}\nFrost       ${+(+g.frost).toFixed(2)}, splay ${g.splay}\nRim         width ${g.rim.width}, softness ${g.rim.softness}, base ${g.rim.base}%\nTint        ${g.surface.tint} ${g.surface.tintAmount}%` : '',
+          importSummary: g ? `“${dec.name}”\nLight       ${g.light.angle}°, ${g.light.intensity}%\nRefraction  ${g.lens.refraction}, depth ${+(+g.lens.depth).toFixed(2)}, dispersion ${g.lens.dispersion}\nFrost       ${+(+g.lens.frost).toFixed(2)}, splay ${g.lens.splay}\nRim         width ${g.rim.width}, softness ${g.rim.softness}, base ${g.rim.base}%\nTint        ${g.surface.tint} ${g.surface.tintAmount}%` : '',
           importPriStyle: btn(ok, true), importSecStyle: btn(ok, false),
           importApply: () => { if (!dec) return; this.applyDial(dec.dial); this.saveVariants(this.state.variants, null); this.setState({ modal: null, importText: '' }); },
           importSave: () => {
@@ -1015,7 +1006,7 @@ class Component extends DCLogic {
       onSaveName: e => this.setState({ saveName: e.target.value }),
       onSaveKey: e => { if (e.key === 'Enter') doSave(); },
       saveHint: !sd.trim() ? 'Give this variant a name.' : hit ? `"${hit.name}" already exists. Saving replaces it with the current settings.` : 'Saves a new variant with the current settings.',
-      saveSummary: (() => { const g = vToDial(v); return `Light       ${g.light.angle}°, ${g.light.intensity}%\nRefraction  ${g.refraction}, depth ${+(+g.depth).toFixed(2)}, dispersion ${g.dispersion}\nFrost       ${+(+g.frost).toFixed(2)}, texture ${g.surface.frostTexture}, splay ${g.splay}\nRim         width ${g.rim.width}, softness ${g.rim.softness}, base ${g.rim.base}%\nSurface     tint ${g.surface.tint} ${g.surface.tintAmount}%, saturation ${g.surface.saturation}%, sheen ${g.surface.sheen}%, glow ${g.surface.innerGlow}%`; })(),
+      saveSummary: (() => { const g = vToDial(v); return `Light       ${g.light.angle}°, ${g.light.intensity}%\nRefraction  ${g.lens.refraction}, depth ${+(+g.lens.depth).toFixed(2)}, dispersion ${g.lens.dispersion}\nFrost       ${+(+g.lens.frost).toFixed(2)}, texture ${g.surface.frostTexture}, splay ${g.lens.splay}\nRim         width ${g.rim.width}, softness ${g.rim.softness}, base ${g.rim.base}%\nSurface     tint ${g.surface.tint} ${g.surface.tintAmount}%, saturation ${g.surface.saturation}%, sheen ${g.surface.sheen}%, glow ${g.surface.innerGlow}%`; })(),
       saveLabel: !sd.trim() ? 'Save' : hit ? `Replace "${hit.name.length > 18 ? hit.name.slice(0, 18) + '…' : hit.name}"` : 'Save new variant',
       saveDisabled: !sd.trim(),
       saveBtnStyle: { height: 38, padding: '0 16px', borderRadius: 8, border: 0, background: sd.trim() ? '#f2f2f3' : 'rgba(255,255,255,0.1)', color: sd.trim() ? '#111113' : '#6c6c70', font: 'inherit', fontSize: 13, fontWeight: 600, cursor: sd.trim() ? 'pointer' : 'default' },
